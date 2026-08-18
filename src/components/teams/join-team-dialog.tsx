@@ -60,16 +60,16 @@ export function JoinTeamDialog({
       <DialogContent onClose={() => onOpenChange(false)} className="max-w-md">
         <DialogHeader>
           <div className="flex items-center gap-2.5">
-            <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-neutral-900 dark:bg-neutral-100 text-white dark:text-neutral-900">
+            <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-blue-600 text-white shadow-xs">
               <UserPlus className="h-4 w-4" />
             </div>
-            <DialogTitle className="text-base font-bold">Join Private Team</DialogTitle>
+            <DialogTitle className="text-base font-bold text-slate-900">Join Private Team</DialogTitle>
           </div>
         </DialogHeader>
 
-        <form onSubmit={handleSubmit} className="space-y-4 pt-2">
-          <div className="space-y-1.5">
-            <label className="text-xs font-medium text-neutral-700 dark:text-neutral-300">
+        <form onSubmit={handleSubmit} className="space-y-3.5 pt-1">
+          <div className="space-y-1">
+            <label className="text-xs font-medium text-slate-700 dark:text-slate-300">
               Team Invite Code *
             </label>
             <Input
@@ -77,31 +77,32 @@ export function JoinTeamDialog({
               onChange={(e) => setInviteCode(e.target.value.toUpperCase())}
               placeholder="e.g. CSYNC7K4P2"
               disabled={loading}
-              className="font-mono uppercase tracking-wider"
+              className="font-mono uppercase tracking-wider h-9"
             />
-            <p className="text-[11px] text-neutral-500">
+            <p className="text-[11px] text-slate-500 dark:text-slate-400">
               Ask your team owner for the 10-character private invite code or link.
             </p>
           </div>
 
           {error && (
-            <div className="flex items-center gap-2 rounded-md bg-red-50 dark:bg-red-950/30 p-2.5 text-xs text-red-600 dark:text-red-400 border border-red-200 dark:border-red-900/50">
+            <div className="flex items-center gap-2 rounded-lg bg-red-50 dark:bg-red-950/40 p-2.5 text-xs text-red-600 dark:text-red-400 border border-red-200 dark:border-red-800/60">
               <AlertCircle className="h-4 w-4 shrink-0" />
               <span>{error}</span>
             </div>
           )}
 
-          <div className="flex items-center justify-end gap-2 pt-3 border-t border-neutral-100 dark:border-neutral-800">
+          <div className="flex items-center justify-end gap-2 pt-3 mt-2 border-t border-slate-100 dark:border-slate-800">
             <Button
               type="button"
-              variant="ghost"
+              variant="outline"
               size="sm"
               onClick={() => onOpenChange(false)}
               disabled={loading}
+              className="text-xs"
             >
               Cancel
             </Button>
-            <Button type="submit" size="sm" disabled={loading || !inviteCode.trim()} className="gap-2">
+            <Button type="submit" size="sm" disabled={loading || !inviteCode.trim()} className="gap-2 text-xs">
               {loading && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
               {loading ? "Joining..." : "Join Team"}
             </Button>

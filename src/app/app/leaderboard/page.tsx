@@ -55,26 +55,27 @@ export default function GlobalLeaderboardPage() {
   return (
     <div className="space-y-6 max-w-5xl">
       {/* Header */}
-      <div>
-        <h2 className="text-xl font-bold tracking-tight text-neutral-900 dark:text-neutral-100">
+      <div className="pb-1 border-b border-slate-200 dark:border-slate-800">
+        <h1 className="text-xl font-bold tracking-tight text-slate-900 dark:text-slate-100 flex items-center gap-2">
+          <Trophy className="h-5 w-5 text-amber-500" />
           Global Leaderboard
-        </h2>
-        <p className="text-xs text-neutral-500 dark:text-neutral-400 mt-0.5">
+        </h1>
+        <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
           Rankings of verified CodeSync developers based on synchronized LeetCode practice and verified understanding.
         </p>
       </div>
 
-      <Card className="border-neutral-200 dark:border-neutral-800 bg-white dark:bg-neutral-900">
-        <CardHeader className="pb-3 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+      <Card className="border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 overflow-hidden shadow-2xs">
+        <CardHeader className="p-4 sm:p-5 pb-3 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 border-b border-slate-100 dark:border-slate-800">
           <div className="flex items-center gap-2">
             <Trophy className="h-4 w-4 text-amber-500" />
-            <CardTitle className="text-sm font-semibold text-neutral-900 dark:text-neutral-100">
+            <CardTitle className="text-xs font-semibold text-slate-900 dark:text-slate-100">
               Community Rankings
             </CardTitle>
           </div>
 
           {/* Metric Selector */}
-          <div className="flex flex-wrap gap-1 bg-neutral-100 dark:bg-neutral-800 p-1 rounded-md">
+          <div className="flex flex-wrap gap-1 bg-slate-100 dark:bg-slate-800 p-1 rounded-lg">
             {metrics.map((m) => (
               <button
                 key={m.key}
@@ -82,10 +83,10 @@ export default function GlobalLeaderboardPage() {
                   setMetric(m.key);
                   setPage(1);
                 }}
-                className={`px-2.5 py-1 text-xs font-medium rounded-sm transition-colors cursor-pointer ${
+                className={`px-2.5 py-1 text-[11px] font-medium rounded-md transition-colors cursor-pointer ${
                   metric === m.key
-                    ? "bg-white dark:bg-neutral-900 text-neutral-900 dark:text-neutral-100 shadow-xs"
-                    : "text-neutral-500 hover:text-neutral-900 dark:hover:text-neutral-100"
+                    ? "bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 shadow-2xs font-semibold"
+                    : "text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100"
                 }`}
               >
                 {m.label}
@@ -96,37 +97,37 @@ export default function GlobalLeaderboardPage() {
 
         <CardContent className="p-0">
           {loading ? (
-            <div className="p-6 space-y-3">
-              <Skeleton className="h-10 w-full" />
-              <Skeleton className="h-10 w-full" />
-              <Skeleton className="h-10 w-full" />
+            <div className="p-5 space-y-2.5">
+              <Skeleton className="h-9 w-full rounded-lg" />
+              <Skeleton className="h-9 w-full rounded-lg" />
+              <Skeleton className="h-9 w-full rounded-lg" />
             </div>
           ) : error ? (
-            <div className="p-6 text-center text-xs text-red-500">{error}</div>
+            <div className="p-6 text-center text-xs text-red-600 dark:text-red-400 bg-red-50 dark:bg-red-950/40">{error}</div>
           ) : !data || !data.entries.length ? (
-            <div className="p-8 text-center text-xs text-neutral-500">
+            <div className="p-8 text-center text-xs text-slate-500 dark:text-slate-400">
               No connected CodeSync users found for this leaderboard view. Connect your LeetCode profile to appear on the leaderboard!
             </div>
           ) : (
             <>
-              <div className="overflow-x-auto">
-                <table className="w-full text-left text-xs">
-                  <thead className="bg-neutral-50 dark:bg-neutral-900 text-neutral-500 border-y border-neutral-200 dark:border-neutral-800 font-medium">
+              <div className="overflow-x-auto w-full">
+                <table className="w-full text-left text-xs min-w-[700px]">
+                  <thead className="bg-slate-50 dark:bg-slate-800/60 text-slate-500 dark:text-slate-400 border-b border-slate-200 dark:border-slate-800 font-medium text-[11px]">
                     <tr>
                       <th className="px-3 py-2.5 w-12 text-center">Rank</th>
                       <th className="px-3 py-2.5">Developer</th>
                       <th className="px-3 py-2.5">LeetCode Handle</th>
-                      <th className={`px-3 py-2.5 text-right ${metric === "problemsSolved" ? "bg-amber-500/10 text-amber-600 dark:text-amber-400 font-bold border-b-2 border-amber-500" : ""}`}>Total</th>
-                      <th className={`px-3 py-2.5 text-right ${metric === "easy" ? "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 font-bold border-b-2 border-emerald-500" : ""}`}>Easy</th>
-                      <th className={`px-3 py-2.5 text-right ${metric === "medium" ? "bg-amber-500/10 text-amber-600 dark:text-amber-400 font-bold border-b-2 border-amber-500" : ""}`}>Medium</th>
-                      <th className={`px-3 py-2.5 text-right ${metric === "hard" ? "bg-red-500/10 text-red-600 dark:text-red-400 font-bold border-b-2 border-red-500" : ""}`}>Hard</th>
-                      <th className={`px-3 py-2.5 text-right ${metric === "streak" ? "bg-amber-500/10 text-amber-600 dark:text-amber-400 font-bold border-b-2 border-amber-500" : ""}`}>Streak</th>
-                      <th className={`px-3 py-2.5 text-right ${metric === "understanding" ? "bg-amber-500/10 text-amber-600 dark:text-amber-400 font-bold border-b-2 border-amber-500" : ""}`}>Understanding</th>
-                      <th className={`px-3 py-2.5 text-right ${metric === "mastery" ? "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 font-bold border-b-2 border-emerald-500" : ""}`}>Mastery</th>
-                      <th className={`px-3 py-2.5 text-right ${metric === "ranking" ? "bg-amber-500/10 text-amber-600 dark:text-amber-400 font-bold border-b-2 border-amber-500" : ""}`}>LC Rank</th>
+                      <th className={`px-3 py-2.5 text-right ${metric === "problemsSolved" ? "bg-blue-50 dark:bg-blue-950/50 text-blue-700 dark:text-blue-400 font-bold border-b border-blue-500" : ""}`}>Total</th>
+                      <th className={`px-3 py-2.5 text-right ${metric === "easy" ? "bg-emerald-50 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-400 font-bold border-b border-emerald-500" : ""}`}>Easy</th>
+                      <th className={`px-3 py-2.5 text-right ${metric === "medium" ? "bg-amber-50 dark:bg-amber-950/50 text-amber-700 dark:text-amber-400 font-bold border-b border-amber-500" : ""}`}>Medium</th>
+                      <th className={`px-3 py-2.5 text-right ${metric === "hard" ? "bg-red-50 dark:bg-red-950/50 text-red-700 dark:text-red-400 font-bold border-b border-red-500" : ""}`}>Hard</th>
+                      <th className={`px-3 py-2.5 text-right ${metric === "streak" ? "bg-amber-50 dark:bg-amber-950/50 text-amber-700 dark:text-amber-400 font-bold border-b border-amber-500" : ""}`}>Streak</th>
+                      <th className={`px-3 py-2.5 text-right ${metric === "understanding" ? "bg-blue-50 dark:bg-blue-950/50 text-blue-700 dark:text-blue-400 font-bold border-b border-blue-500" : ""}`}>Understanding</th>
+                      <th className={`px-3 py-2.5 text-right ${metric === "mastery" ? "bg-emerald-50 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-400 font-bold border-b border-emerald-500" : ""}`}>Mastery</th>
+                      <th className={`px-3 py-2.5 text-right ${metric === "ranking" ? "bg-blue-50 dark:bg-blue-950/50 text-blue-700 dark:text-blue-400 font-bold border-b border-blue-500" : ""}`}>LC Rank</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-neutral-100 dark:divide-neutral-800">
+                  <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
                     {data.entries.map((entry) => {
                       const isCurrentUser = user?.id === entry.clerkUserId;
 
@@ -135,25 +136,25 @@ export default function GlobalLeaderboardPage() {
                           key={entry.userId}
                           className={`transition-colors ${
                             isCurrentUser
-                              ? "bg-neutral-100/70 dark:bg-neutral-800/60 font-semibold"
-                              : "hover:bg-neutral-50/50 dark:hover:bg-neutral-900/50"
+                              ? "bg-blue-50/50 dark:bg-blue-950/30 font-semibold"
+                              : "hover:bg-slate-50/70 dark:hover:bg-slate-800/40"
                           }`}
                         >
                           <td className="px-3 py-3 text-center">
                             {entry.rank === 1 ? (
-                              <span className="inline-flex h-6 w-6 items-center justify-center rounded-full bg-amber-100 text-amber-700 dark:bg-amber-950 dark:text-amber-400 font-bold text-xs">
+                              <span className="inline-flex h-5 w-5 items-center justify-center rounded-full bg-amber-100 dark:bg-amber-950/60 text-amber-800 dark:text-amber-400 font-bold text-[10px] border border-amber-200 dark:border-amber-800/60">
                                 1
                               </span>
                             ) : entry.rank === 2 ? (
-                              <span className="inline-flex h-6 w-6 items-center justify-center rounded-full bg-neutral-200 text-neutral-800 dark:bg-neutral-800 dark:text-neutral-200 font-bold text-xs">
+                              <span className="inline-flex h-5 w-5 items-center justify-center rounded-full bg-slate-200 dark:bg-slate-800 text-slate-800 dark:text-slate-200 font-bold text-[10px] border border-slate-300 dark:border-slate-700">
                                 2
                               </span>
                             ) : entry.rank === 3 ? (
-                              <span className="inline-flex h-6 w-6 items-center justify-center rounded-full bg-amber-900/10 text-amber-800 dark:text-amber-500 font-bold text-xs">
+                              <span className="inline-flex h-5 w-5 items-center justify-center rounded-full bg-amber-50 dark:bg-amber-950/40 text-amber-700 dark:text-amber-400 font-bold text-[10px] border border-amber-200 dark:border-amber-900/50">
                                 3
                               </span>
                             ) : (
-                              <span className="text-neutral-500 font-mono">
+                              <span className="text-slate-500 dark:text-slate-400 font-mono text-[11px]">
                                 {entry.rank}
                               </span>
                             )}
@@ -166,10 +167,10 @@ export default function GlobalLeaderboardPage() {
                                 fallback={entry.name.substring(0, 2)}
                                 className="h-6 w-6"
                               />
-                              <span className="font-medium text-neutral-900 dark:text-neutral-100">
+                              <span className="font-medium text-slate-900 dark:text-slate-100">
                                 {entry.name}
                                 {isCurrentUser && (
-                                  <Badge variant="outline" className="ml-1.5 text-[9px] py-0">
+                                  <Badge variant="outline" className="ml-1.5 text-[9px] py-0 text-blue-700 dark:text-blue-400 border-blue-200 dark:border-blue-800/60 bg-blue-50 dark:bg-blue-950/40">
                                     You
                                   </Badge>
                                 )}
@@ -177,47 +178,47 @@ export default function GlobalLeaderboardPage() {
                             </div>
                           </td>
 
-                          <td className="px-3 py-3 font-mono text-neutral-600 dark:text-neutral-400">
+                          <td className="px-3 py-3 font-mono text-[11px] text-slate-600 dark:text-slate-400">
                             <a
                               href={`https://leetcode.com/u/${entry.leetcodeUsername}`}
                               target="_blank"
                               rel="noopener noreferrer"
-                              className="inline-flex items-center gap-1 hover:underline"
+                              className="inline-flex items-center gap-1 hover:text-blue-600 dark:hover:text-blue-400 hover:underline"
                             >
                               <span>@{entry.leetcodeUsername}</span>
-                              <ExternalLink className="h-3 w-3 text-neutral-400 shrink-0" />
+                              <ExternalLink className="h-3 w-3 text-slate-400 shrink-0" />
                             </a>
                           </td>
 
-                          <td className={`px-3 py-3 text-right font-bold ${metric === "problemsSolved" ? "bg-amber-500/10 text-amber-600 dark:text-amber-400" : "text-neutral-900 dark:text-neutral-100"}`}>
+                          <td className={`px-3 py-3 text-right font-bold ${metric === "problemsSolved" ? "bg-blue-50/60 dark:bg-blue-950/40 text-blue-700 dark:text-blue-400" : "text-slate-900 dark:text-slate-100"}`}>
                             {entry.totalSolved}
                           </td>
 
-                          <td className={`px-3 py-3 text-right font-medium ${metric === "easy" ? "bg-emerald-500/10 font-bold text-emerald-700 dark:text-emerald-300" : "text-emerald-600 dark:text-emerald-400"}`}>
+                          <td className={`px-3 py-3 text-right font-medium ${metric === "easy" ? "bg-emerald-50/60 dark:bg-emerald-950/40 font-bold text-emerald-700 dark:text-emerald-400" : "text-emerald-700 dark:text-emerald-400"}`}>
                             {entry.easySolved}
                           </td>
 
-                          <td className={`px-3 py-3 text-right font-medium ${metric === "medium" ? "bg-amber-500/10 font-bold text-amber-700 dark:text-amber-300" : "text-amber-600 dark:text-amber-400"}`}>
+                          <td className={`px-3 py-3 text-right font-medium ${metric === "medium" ? "bg-amber-50/60 dark:bg-amber-950/40 font-bold text-amber-700 dark:text-amber-400" : "text-amber-700 dark:text-amber-400"}`}>
                             {entry.mediumSolved}
                           </td>
 
-                          <td className={`px-3 py-3 text-right font-medium ${metric === "hard" ? "bg-red-500/10 font-bold text-red-700 dark:text-red-300" : "text-red-600 dark:text-red-400"}`}>
+                          <td className={`px-3 py-3 text-right font-medium ${metric === "hard" ? "bg-red-50/60 dark:bg-red-950/40 font-bold text-red-700 dark:text-red-400" : "text-red-700 dark:text-red-400"}`}>
                             {entry.hardSolved}
                           </td>
 
-                          <td className={`px-3 py-3 text-right font-medium ${metric === "streak" ? "bg-amber-500/10 font-bold text-amber-600 dark:text-amber-400" : "text-orange-500"}`}>
+                          <td className={`px-3 py-3 text-right font-medium ${metric === "streak" ? "bg-amber-50/60 dark:bg-amber-950/40 font-bold text-amber-700 dark:text-amber-400" : "text-amber-600 dark:text-amber-400"}`}>
                             {entry.streak > 0 ? `${entry.streak}d` : "0"}
                           </td>
 
-                          <td className={`px-3 py-3 text-right font-bold ${metric === "understanding" ? "bg-amber-500/10 text-amber-600 dark:text-amber-400" : "text-amber-500"}`}>
+                          <td className={`px-3 py-3 text-right font-bold ${metric === "understanding" ? "bg-blue-50/60 dark:bg-blue-950/40 text-blue-700 dark:text-blue-400" : "text-blue-600 dark:text-blue-400"}`}>
                             {entry.understandingScore > 0 ? `${entry.understandingScore}%` : "—"}
                           </td>
 
-                          <td className={`px-3 py-3 text-right font-bold ${metric === "mastery" ? "bg-emerald-500/10 text-emerald-700 dark:text-emerald-300" : "text-emerald-600 dark:text-emerald-400"}`}>
+                          <td className={`px-3 py-3 text-right font-bold ${metric === "mastery" ? "bg-emerald-50/60 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-400" : "text-emerald-700 dark:text-emerald-400"}`}>
                             {entry.masteryScore > 0 ? `${entry.masteryScore}%` : "—"}
                           </td>
 
-                          <td className={`px-3 py-3 text-right font-mono ${metric === "ranking" ? "bg-amber-500/10 font-bold text-amber-700 dark:text-amber-300" : "text-neutral-500"}`}>
+                          <td className={`px-3 py-3 text-right font-mono text-[11px] ${metric === "ranking" ? "bg-blue-50/60 dark:bg-blue-950/40 font-bold text-blue-700 dark:text-blue-400" : "text-slate-500 dark:text-slate-400"}`}>
                             {entry.globalRanking ? `#${entry.globalRanking.toLocaleString()}` : "—"}
                           </td>
                         </tr>
@@ -228,19 +229,19 @@ export default function GlobalLeaderboardPage() {
               </div>
 
               {/* Pagination Controls */}
-              <div className="flex items-center justify-between p-4 border-t border-neutral-100 dark:border-neutral-800 text-xs text-neutral-500">
-                <span>
-                  Showing page {data.page} of {Math.ceil(data.total / data.limit) || 1} ({data.total} total developers)
+              <div className="flex items-center justify-between p-3.5 sm:p-4 border-t border-slate-100 dark:border-slate-800 text-xs text-slate-500 dark:text-slate-400">
+                <span className="text-[11px]">
+                  Page {data.page} of {Math.ceil(data.total / data.limit) || 1} ({data.total} total developers)
                 </span>
-                <div className="flex items-center gap-2">
+                <div className="flex items-center gap-1.5">
                   <Button
                     variant="outline"
                     size="sm"
                     onClick={() => setPage((p) => Math.max(1, p - 1))}
                     disabled={page === 1}
-                    className="h-8"
+                    className="h-7 text-xs"
                   >
-                    <ChevronLeft className="h-3.5 w-3.5" />
+                    <ChevronLeft className="h-3 w-3" />
                     Previous
                   </Button>
                   <Button
@@ -248,10 +249,10 @@ export default function GlobalLeaderboardPage() {
                     size="sm"
                     onClick={() => setPage((p) => p + 1)}
                     disabled={page * data.limit >= data.total}
-                    className="h-8"
+                    className="h-7 text-xs"
                   >
                     Next
-                    <ChevronRight className="h-3.5 w-3.5" />
+                    <ChevronRight className="h-3 w-3" />
                   </Button>
                 </div>
               </div>

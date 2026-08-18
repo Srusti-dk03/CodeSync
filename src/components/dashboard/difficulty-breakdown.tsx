@@ -19,15 +19,15 @@ export function DifficultyBreakdown({ profile }: DifficultyBreakdownProps) {
   const hardPct = Math.max(0, 100 - easyPct - mediumPct);
 
   return (
-    <Card className="border-neutral-200 dark:border-neutral-800 bg-white dark:bg-neutral-900">
-      <CardHeader className="pb-3">
-        <CardTitle className="text-sm font-semibold text-neutral-900 dark:text-neutral-100">
+    <Card className="border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900">
+      <CardHeader className="p-4 sm:p-5 pb-3">
+        <CardTitle className="text-xs font-semibold text-slate-900 dark:text-slate-100">
           Difficulty Distribution
         </CardTitle>
       </CardHeader>
-      <CardContent className="space-y-4">
+      <CardContent className="px-4 sm:px-5 pb-5 space-y-3.5">
         {/* Visual Multi-segment Progress Bar */}
-        <div className="flex h-3 w-full overflow-hidden rounded-full bg-neutral-100 dark:bg-neutral-800">
+        <div className="flex h-2.5 w-full overflow-hidden rounded-full bg-slate-100 dark:bg-slate-800">
           <div
             style={{ width: `${easyPct}%` }}
             className="bg-emerald-500 transition-all duration-500"
@@ -46,39 +46,39 @@ export function DifficultyBreakdown({ profile }: DifficultyBreakdownProps) {
         </div>
 
         {/* Breakdown Legend Table */}
-        <div className="grid grid-cols-3 gap-2 text-center text-xs pt-1">
-          <div className="rounded-md bg-emerald-50 dark:bg-emerald-950/20 p-2 border border-emerald-100 dark:border-emerald-900/30">
-            <span className="font-semibold text-emerald-700 dark:text-emerald-400 block">
+        <div className="grid grid-cols-3 gap-2.5 text-center text-xs">
+          <div className="rounded-lg bg-emerald-50/70 dark:bg-emerald-950/40 p-2.5 border border-emerald-100 dark:border-emerald-900/60">
+            <span className="font-semibold text-emerald-700 dark:text-emerald-400 block text-[11px]">
               Easy
             </span>
-            <span className="text-neutral-700 dark:text-neutral-300 font-bold text-sm">
+            <span className="text-slate-900 dark:text-slate-100 font-bold text-sm">
               {stats.easy}
             </span>
-            <span className="text-[10px] text-neutral-500 block mt-0.5">
+            <span className="text-[10px] text-slate-500 dark:text-slate-400 block">
               {easyPct}%
             </span>
           </div>
 
-          <div className="rounded-md bg-amber-50 dark:bg-amber-950/20 p-2 border border-amber-100 dark:border-amber-900/30">
-            <span className="font-semibold text-amber-700 dark:text-amber-400 block">
+          <div className="rounded-lg bg-amber-50/70 dark:bg-amber-950/40 p-2.5 border border-amber-100 dark:border-amber-900/60">
+            <span className="font-semibold text-amber-700 dark:text-amber-400 block text-[11px]">
               Medium
             </span>
-            <span className="text-neutral-700 dark:text-neutral-300 font-bold text-sm">
+            <span className="text-slate-900 dark:text-slate-100 font-bold text-sm">
               {stats.medium}
             </span>
-            <span className="text-[10px] text-neutral-500 block mt-0.5">
+            <span className="text-[10px] text-slate-500 dark:text-slate-400 block">
               {mediumPct}%
             </span>
           </div>
 
-          <div className="rounded-md bg-red-50 dark:bg-red-950/20 p-2 border border-red-100 dark:border-red-900/30">
-            <span className="font-semibold text-red-700 dark:text-red-400 block">
+          <div className="rounded-lg bg-red-50/70 dark:bg-red-950/40 p-2.5 border border-red-100 dark:border-red-900/60">
+            <span className="font-semibold text-red-700 dark:text-red-400 block text-[11px]">
               Hard
             </span>
-            <span className="text-neutral-700 dark:text-neutral-300 font-bold text-sm">
+            <span className="text-slate-900 dark:text-slate-100 font-bold text-sm">
               {stats.hard}
             </span>
-            <span className="text-[10px] text-neutral-500 block mt-0.5">
+            <span className="text-[10px] text-slate-500 dark:text-slate-400 block">
               {hardPct}%
             </span>
           </div>

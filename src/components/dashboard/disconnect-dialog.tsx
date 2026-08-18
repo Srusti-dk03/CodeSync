@@ -34,31 +34,32 @@ export function DisconnectDialog({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent onClose={() => onOpenChange(false)} className="max-w-md">
         <DialogHeader>
-          <div className="flex items-center gap-3 text-red-600">
-            <div className="flex h-10 w-10 items-center justify-center rounded-full bg-red-100 dark:bg-red-950/40">
+          <div className="flex items-center gap-3 text-red-600 dark:text-red-400">
+            <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-red-100 dark:bg-red-950/60 text-red-600 dark:text-red-400">
               <AlertTriangle className="h-5 w-5" />
             </div>
-            <DialogTitle className="text-base font-bold">
+            <DialogTitle className="text-base font-bold text-slate-900 dark:text-slate-100">
               Disconnect LeetCode Profile?
             </DialogTitle>
           </div>
         </DialogHeader>
 
-        <div className="space-y-3 py-2 text-xs text-neutral-600 dark:text-neutral-400">
+        <div className="space-y-2.5 py-1 text-xs text-slate-600 dark:text-slate-400">
           <p>
-            Are you sure you want to disconnect <strong>@{username}</strong> from CodeSync?
+            Are you sure you want to disconnect <strong className="text-slate-900 dark:text-slate-100">@{username}</strong> from CodeSync?
           </p>
-          <p className="bg-neutral-100 dark:bg-neutral-800 p-2.5 rounded-md text-[11px] text-neutral-500">
+          <p className="bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-800 p-2.5 rounded-lg text-[11px] text-slate-500 dark:text-slate-400 leading-relaxed">
             Disconnecting removes this LeetCode connection from CodeSync. It does not delete your real LeetCode account or any of your problem statistics.
           </p>
         </div>
 
-        <div className="flex items-center justify-end gap-2 pt-4 border-t border-neutral-100 dark:border-neutral-800">
+        <div className="flex items-center justify-end gap-2 pt-3 mt-2 border-t border-slate-100 dark:border-slate-800">
           <Button
-            variant="ghost"
+            variant="outline"
             size="sm"
             onClick={() => onOpenChange(false)}
             disabled={disconnecting}
+            className="text-xs"
           >
             Cancel
           </Button>
@@ -67,7 +68,7 @@ export function DisconnectDialog({
             size="sm"
             onClick={handleDisconnect}
             disabled={disconnecting}
-            className="gap-2"
+            className="gap-1.5 text-xs"
           >
             {disconnecting && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
             {disconnecting ? "Disconnecting..." : "Disconnect Profile"}

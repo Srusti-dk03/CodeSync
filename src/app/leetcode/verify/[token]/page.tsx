@@ -12,41 +12,41 @@ export default async function VerificationTokenPage({ params }: VerificationToke
   const { token } = await params;
 
   return (
-    <div className="min-h-screen bg-neutral-50 dark:bg-neutral-950 flex flex-col items-center justify-center p-4">
-      <Card className="border-neutral-200 dark:border-neutral-800 bg-white dark:bg-neutral-900 shadow-sm max-w-lg w-full">
+    <div className="min-h-screen bg-slate-50/70 dark:bg-[#090d16] flex flex-col items-center justify-center p-4 transition-colors">
+      <Card className="border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-xs max-w-lg w-full">
         <CardHeader className="text-center p-6 pb-2 space-y-2">
-          <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-xl bg-amber-500/10 text-amber-500 border border-amber-500/20">
+          <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-xl bg-blue-50 dark:bg-blue-950/60 text-blue-600 dark:text-blue-400 border border-blue-200 dark:border-blue-800/60">
             <ShieldCheck className="h-6 w-6" />
           </div>
           <div>
-            <Badge variant="outline" className="mb-2 text-[10px] text-amber-600 border-amber-300 dark:text-amber-400">
+            <Badge variant="accent" className="mb-2 text-[10px]">
               CodeSync Verification Token
             </Badge>
-            <CardTitle className="text-lg font-bold text-neutral-900 dark:text-neutral-50">
+            <CardTitle className="text-lg font-bold text-slate-900 dark:text-slate-100">
               LeetCode Ownership Verification
             </CardTitle>
-            <CardDescription className="text-xs text-neutral-500 dark:text-neutral-400 mt-1">
+            <CardDescription className="text-xs text-slate-500 dark:text-slate-400 mt-1">
               This unique URL is used to verify LeetCode profile ownership on CodeSync.
             </CardDescription>
           </div>
         </CardHeader>
 
         <CardContent className="space-y-4 px-6 py-4">
-          <div className="p-4 rounded-lg bg-neutral-100 dark:bg-neutral-950 border border-neutral-200 dark:border-neutral-800 text-center">
-            <span className="text-[11px] font-medium text-neutral-500 uppercase tracking-wider block mb-1">
+          <div className="p-4 rounded-lg bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 text-center">
+            <span className="text-[11px] font-medium text-slate-500 dark:text-slate-400 uppercase tracking-wider block mb-1">
               Verification Token
             </span>
-            <code className="text-base font-mono font-bold text-neutral-900 dark:text-neutral-100 selection:bg-amber-200">
+            <code className="text-base font-mono font-bold text-slate-900 dark:text-slate-100 selection:bg-blue-100 dark:selection:bg-blue-950">
               {token}
             </code>
           </div>
 
-          <div className="text-xs text-neutral-600 dark:text-neutral-400 space-y-2 bg-neutral-50 dark:bg-neutral-800/50 p-4 rounded-lg border border-neutral-200/60 dark:border-neutral-700/50">
-            <h4 className="font-semibold text-neutral-900 dark:text-neutral-100 flex items-center gap-1.5 text-xs">
-              <Code2 className="h-3.5 w-3.5 text-amber-500" />
+          <div className="text-xs text-slate-600 dark:text-slate-400 space-y-2 bg-slate-50 dark:bg-slate-800/50 p-4 rounded-lg border border-slate-200 dark:border-slate-800">
+            <h4 className="font-semibold text-slate-900 dark:text-slate-100 flex items-center gap-1.5 text-xs">
+              <Code2 className="h-3.5 w-3.5 text-blue-600 dark:text-blue-400" />
               How to complete verification:
             </h4>
-            <ol className="list-decimal pl-4 space-y-1 text-[11px]">
+            <ol className="list-decimal pl-4 space-y-1 text-[11px] leading-relaxed">
               <li>Keep this URL added in the <strong>Websites</strong> section of your LeetCode profile.</li>
               <li>Return to your CodeSync dashboard.</li>
               <li>Click <strong>&quot;Verify Profile&quot;</strong> to confirm profile ownership.</li>

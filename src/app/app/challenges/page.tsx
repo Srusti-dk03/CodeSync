@@ -82,12 +82,13 @@ export default function ChallengesPage() {
   return (
     <div className="space-y-6 max-w-5xl">
       {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 pb-1 border-b border-slate-200 dark:border-slate-800">
         <div>
-          <h2 className="text-xl font-bold tracking-tight text-neutral-900 dark:text-neutral-100">
+          <h1 className="text-xl font-bold tracking-tight text-slate-900 dark:text-slate-100 flex items-center gap-2">
+            <Trophy className="h-5 w-5 text-amber-600 dark:text-amber-400" />
             Coding Challenges
-          </h2>
-          <p className="text-xs text-neutral-500 dark:text-neutral-400 mt-0.5">
+          </h1>
+          <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
             Structured practice goals to build consistency and track problem-solving milestones.
           </p>
         </div>
@@ -98,7 +99,7 @@ export default function ChallengesPage() {
             setEditingChallenge(null);
             setCreateOpen(true);
           }}
-          className="gap-2 shrink-0 cursor-pointer"
+          className="gap-1.5 shrink-0 self-start sm:self-auto text-xs"
         >
           <Plus className="h-4 w-4" />
           Create Challenge
@@ -106,15 +107,15 @@ export default function ChallengesPage() {
       </div>
 
       {/* Filter Tabs */}
-      <div className="flex flex-wrap gap-1 bg-neutral-100 dark:bg-neutral-800 p-1 rounded-md max-w-md">
+      <div className="flex flex-wrap gap-1 bg-slate-100 dark:bg-slate-800 p-1 rounded-lg max-w-md">
         {statusOptions.map((opt) => (
           <button
             key={opt.key}
             onClick={() => setStatusFilter(opt.key)}
-            className={`px-3 py-1 text-xs font-medium rounded-sm transition-colors cursor-pointer ${
+            className={`px-3 py-1 text-xs font-medium rounded-md transition-colors cursor-pointer ${
               statusFilter === opt.key
-                ? "bg-white dark:bg-neutral-900 text-neutral-900 dark:text-neutral-100 shadow-xs"
-                : "text-neutral-500 hover:text-neutral-900 dark:hover:text-neutral-100"
+                ? "bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 shadow-2xs font-semibold"
+                : "text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100"
             }`}
           >
             {opt.label}
@@ -128,18 +129,18 @@ export default function ChallengesPage() {
           <Skeleton className="h-48 w-full rounded-xl" />
         </div>
       ) : error ? (
-        <div className="p-6 text-center text-xs text-red-500 bg-red-50 dark:bg-red-950/20 border border-red-200 dark:border-red-900/50 rounded-lg">
+        <div className="p-6 text-center text-xs text-red-600 dark:text-red-400 bg-red-50 dark:bg-red-950/40 border border-red-200 dark:border-red-800/60 rounded-xl">
           {error}
         </div>
       ) : !challenges.length ? (
-        <Card className="border-neutral-200 dark:border-neutral-800 bg-white dark:bg-neutral-900 text-center p-8 sm:p-12">
-          <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-amber-50 dark:bg-amber-950/40 text-amber-600 mb-4">
-            <Trophy className="h-6 w-6" />
+        <Card className="border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-center p-8 sm:p-12">
+          <div className="mx-auto flex h-11 w-11 items-center justify-center rounded-xl bg-amber-50 dark:bg-amber-950/40 text-amber-600 dark:text-amber-400 border border-amber-200 dark:border-amber-900/50 mb-3">
+            <Trophy className="h-5 w-5" />
           </div>
-          <CardTitle className="text-base font-bold text-neutral-900 dark:text-neutral-100">
+          <CardTitle className="text-base font-bold text-slate-900 dark:text-slate-100">
             No Active Challenges Right Now
           </CardTitle>
-          <CardDescription className="text-xs text-neutral-500 dark:text-neutral-400 mt-1 max-w-sm mx-auto mb-6">
+          <CardDescription className="text-xs text-slate-500 dark:text-slate-400 mt-1 max-w-sm mx-auto mb-5">
             Create a structured coding challenge for yourself or your team to stay accountable!
           </CardDescription>
           <Button
@@ -148,12 +149,13 @@ export default function ChallengesPage() {
               setEditingChallenge(null);
               setCreateOpen(true);
             }}
+            className="text-xs"
           >
             Create First Challenge
           </Button>
         </Card>
       ) : (
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
           {challenges.map((c) => {
             const userP = c.userParticipant;
             const pct = userP ? Math.min(100, Math.round((userP.progress / c.target) * 100)) : 0;
@@ -163,9 +165,9 @@ export default function ChallengesPage() {
             return (
               <Card
                 key={c.id}
-                className="border-neutral-200 dark:border-neutral-800 bg-white dark:bg-neutral-900 flex flex-col justify-between hover:border-neutral-300 dark:hover:border-neutral-700 transition-colors"
+                className="border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 flex flex-col justify-between hover:border-slate-300 dark:hover:border-slate-700 transition-colors shadow-2xs"
               >
-                <CardHeader className="p-6 pb-4">
+                <CardHeader className="p-5 pb-3">
                   <div className="flex items-start justify-between gap-2 mb-2">
                     <div className="flex items-center gap-1.5 flex-wrap">
                       <Badge variant="outline" className="text-[10px] uppercase tracking-wider font-mono">
@@ -181,19 +183,19 @@ export default function ChallengesPage() {
                       <div className="flex items-center gap-1 shrink-0">
                         <Button
                           variant="ghost"
-                          size="icon"
+                          size="icon-sm"
                           onClick={(e) => handleEditClick(c, e)}
                           title="Edit Challenge"
-                          className="h-7 w-7 text-neutral-500 hover:text-neutral-900 dark:hover:text-neutral-100 cursor-pointer"
+                          className="h-7 w-7 text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100"
                         >
                           <Pencil className="h-3.5 w-3.5" />
                         </Button>
                         <Button
                           variant="ghost"
-                          size="icon"
+                          size="icon-sm"
                           onClick={(e) => handleDeleteClick(c, e)}
                           title="Delete Challenge"
-                          className="h-7 w-7 text-neutral-400 hover:text-red-600 dark:hover:text-red-400 cursor-pointer"
+                          className="h-7 w-7 text-slate-400 hover:text-red-600 dark:hover:text-red-400 hover:bg-red-50 dark:hover:bg-red-950/40"
                         >
                           <Trash2 className="h-3.5 w-3.5" />
                         </Button>
@@ -201,63 +203,63 @@ export default function ChallengesPage() {
                     )}
                   </div>
 
-                  <CardTitle className="text-base font-bold text-neutral-900 dark:text-neutral-100">
+                  <CardTitle className="text-sm font-bold text-slate-900 dark:text-slate-100">
                     {c.title}
                   </CardTitle>
-                  <CardDescription className="text-xs text-neutral-600 dark:text-neutral-400 line-clamp-2 mt-1">
+                  <CardDescription className="text-xs text-slate-600 dark:text-slate-400 line-clamp-2 mt-1 leading-relaxed">
                     {c.description || `Target: Solve ${c.target} problems.`}
                   </CardDescription>
                 </CardHeader>
 
-                <CardContent className="px-6 py-2 space-y-3">
+                <CardContent className="px-5 py-2 space-y-3">
                   {/* User Progress Bar if joined */}
                   {userP ? (
-                    <div className="space-y-1.5 bg-neutral-50 dark:bg-neutral-800/60 p-3 rounded-lg border border-neutral-100 dark:border-neutral-800">
+                    <div className="space-y-1.5 bg-slate-50 dark:bg-slate-800/60 p-3 rounded-lg border border-slate-200 dark:border-slate-800">
                       <div className="flex justify-between text-xs font-semibold">
-                        <span className="text-neutral-700 dark:text-neutral-300">Your Progress</span>
-                        <span className="text-neutral-900 dark:text-neutral-100 font-bold">
+                        <span className="text-slate-700 dark:text-slate-300">Your Progress</span>
+                        <span className="text-slate-900 dark:text-slate-100 font-bold">
                           {userP.progress} / {c.target} ({pct}%)
                         </span>
                       </div>
-                      <div className="h-2 w-full bg-neutral-200 dark:bg-neutral-700 rounded-full overflow-hidden">
+                      <div className="h-2 w-full bg-slate-200 dark:bg-slate-700 rounded-full overflow-hidden">
                         <div
-                          className="h-full bg-amber-500 transition-all duration-500"
+                          className="h-full bg-amber-500 transition-all duration-500 rounded-full"
                           style={{ width: `${pct}%` }}
                         />
                       </div>
                       {userP.completed && (
-                        <div className="flex items-center gap-1 text-[11px] text-emerald-600 dark:text-emerald-400 font-medium pt-0.5">
+                        <div className="flex items-center gap-1 text-[11px] text-emerald-700 dark:text-emerald-400 font-medium pt-0.5">
                           <CheckCircle2 className="h-3.5 w-3.5" />
                           Completed (+{userP.points} pts)
                         </div>
                       )}
                     </div>
                   ) : (
-                    <div className="flex items-center justify-between text-xs text-neutral-500 bg-neutral-50 dark:bg-neutral-800/40 p-2.5 rounded-lg">
+                    <div className="flex items-center justify-between text-xs text-slate-500 dark:text-slate-400 bg-slate-50 dark:bg-slate-800/40 p-2.5 rounded-lg border border-slate-100 dark:border-slate-800">
                       <span>Target Goal</span>
-                      <span className="font-semibold text-neutral-800 dark:text-neutral-200">
+                      <span className="font-semibold text-slate-800 dark:text-slate-200">
                         {c.target} {c.difficulty || c.topic || "problems"}
                       </span>
                     </div>
                   )}
 
-                  <div className="flex items-center justify-between text-xs text-neutral-400 pt-1">
-                    <span className="flex items-center gap-1">
-                      <Users className="h-3.5 w-3.5" />
+                  <div className="flex items-center justify-between text-xs text-slate-400 pt-1">
+                    <span className="flex items-center gap-1 text-slate-500 dark:text-slate-400 text-[11px]">
+                      <Users className="h-3.5 w-3.5 text-slate-400" />
                       {c.participantCount} participants
                     </span>
-                    <span className="flex items-center gap-1 font-mono text-[11px]">
-                      <Calendar className="h-3.5 w-3.5" />
+                    <span className="flex items-center gap-1 font-mono text-[11px] text-slate-500 dark:text-slate-400">
+                      <Calendar className="h-3.5 w-3.5 text-slate-400" />
                       Ends {endDateStr}
                     </span>
                   </div>
                 </CardContent>
 
-                <CardFooter className="p-6 pt-3">
-                  <Button asChild variant="outline" size="sm" className="w-full justify-between">
+                <CardFooter className="p-5 pt-2">
+                  <Button asChild variant="outline" size="sm" className="w-full justify-between text-xs h-8">
                     <Link href={`/app/challenges/${c.id}`}>
                       <span>{userP ? "View Challenge Progress" : "View & Join Challenge"}</span>
-                      <ArrowRight className="h-4 w-4" />
+                      <ArrowRight className="h-3.5 w-3.5" />
                     </Link>
                   </Button>
                 </CardFooter>

@@ -75,37 +75,37 @@ export default function ActivityPage() {
   return (
     <div className="space-y-6 max-w-4xl">
       {/* Header */}
-      <div>
-        <h2 className="text-xl font-bold tracking-tight text-neutral-900 dark:text-neutral-100 flex items-center gap-2">
-          <Activity className="h-5 w-5 text-neutral-500" />
+      <div className="pb-1 border-b border-slate-200 dark:border-slate-800">
+        <h1 className="text-xl font-bold tracking-tight text-slate-900 dark:text-slate-100 flex items-center gap-2">
+          <Activity className="h-5 w-5 text-blue-600 dark:text-blue-400" />
           Activity Feed
-        </h2>
-        <p className="text-xs text-neutral-500 dark:text-neutral-400 mt-0.5">
+        </h1>
+        <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
           Chronological record of verified problem solving, challenge milestones, and badges.
         </p>
       </div>
 
-      <Card className="border-neutral-200 dark:border-neutral-800 bg-white dark:bg-neutral-900">
-        <CardHeader className="pb-3 border-b border-neutral-100 dark:border-neutral-800">
-          <CardTitle className="text-sm font-semibold text-neutral-900 dark:text-neutral-100">
+      <Card className="border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 overflow-hidden shadow-2xs">
+        <CardHeader className="p-4 sm:p-5 pb-3 border-b border-slate-100 dark:border-slate-800">
+          <CardTitle className="text-xs font-semibold text-slate-900 dark:text-slate-100">
             Recent System Events
           </CardTitle>
         </CardHeader>
         <CardContent className="p-0">
           {loading ? (
-            <div className="p-6 space-y-4">
-              <Skeleton className="h-12 w-full" />
-              <Skeleton className="h-12 w-full" />
-              <Skeleton className="h-12 w-full" />
+            <div className="p-5 space-y-3">
+              <Skeleton className="h-10 w-full rounded-lg" />
+              <Skeleton className="h-10 w-full rounded-lg" />
+              <Skeleton className="h-10 w-full rounded-lg" />
             </div>
           ) : error ? (
-            <div className="p-6 text-center text-xs text-red-500">{error}</div>
+            <div className="p-6 text-center text-xs text-red-600 dark:text-red-400 bg-red-50 dark:bg-red-950/40">{error}</div>
           ) : !activities.length ? (
-            <div className="p-8 text-center text-xs text-neutral-500">
+            <div className="p-8 text-center text-xs text-slate-500 dark:text-slate-400">
               Your activity history will appear here as you solve problems and complete challenges in CodeSync.
             </div>
           ) : (
-            <div className="divide-y divide-neutral-100 dark:divide-neutral-800">
+            <div className="divide-y divide-slate-100 dark:divide-slate-800">
               {activities.map((act) => {
                 const dateStr = new Date(act.createdAt).toLocaleString();
                 const icon = getActivityIcon(act.type);
@@ -113,7 +113,7 @@ export default function ActivityPage() {
                 return (
                   <div
                     key={act.id}
-                    className="p-4 flex items-center justify-between gap-4 hover:bg-neutral-50/50 dark:hover:bg-neutral-900/50 transition-colors"
+                    className="p-3.5 sm:p-4 flex items-center justify-between gap-4 hover:bg-slate-50/70 dark:hover:bg-slate-800/40 transition-colors"
                   >
                     <div className="flex items-center gap-3">
                       <Avatar
@@ -122,19 +122,19 @@ export default function ActivityPage() {
                         className="h-8 w-8"
                       />
                       <div className="space-y-0.5 text-xs">
-                        <p className="text-neutral-900 dark:text-neutral-100">
+                        <p className="text-slate-900 dark:text-slate-100">
                           <span className="font-semibold">{act.userName}</span>{" "}
-                          <span className="text-neutral-600 dark:text-neutral-400">
+                          <span className="text-slate-600 dark:text-slate-400">
                             {renderActivityText(act)}
                           </span>
                         </p>
-                        <span className="text-[10px] text-neutral-400 font-mono block">
+                        <span className="text-[10px] text-slate-400 dark:text-slate-500 font-mono block">
                           {dateStr}
                         </span>
                       </div>
                     </div>
 
-                    <div className="p-2 rounded-lg bg-neutral-100 dark:bg-neutral-800 shrink-0">
+                    <div className="p-2 rounded-lg bg-slate-100 dark:bg-slate-800 shrink-0 border border-slate-200 dark:border-slate-700">
                       {icon}
                     </div>
                   </div>

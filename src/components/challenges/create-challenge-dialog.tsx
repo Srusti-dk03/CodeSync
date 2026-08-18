@@ -135,18 +135,18 @@ export function CreateChallengeDialog({
       <DialogContent onClose={() => onOpenChange(false)} className="max-w-lg">
         <DialogHeader>
           <div className="flex items-center gap-2.5">
-            <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-amber-500 text-white">
+            <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-blue-600 text-white shadow-xs">
               <Trophy className="h-4 w-4" />
             </div>
-            <DialogTitle className="text-base font-bold">
+            <DialogTitle className="text-base font-bold text-slate-900">
               {isEditing ? "Edit Coding Challenge" : "Create Coding Challenge"}
             </DialogTitle>
           </div>
         </DialogHeader>
 
-        <form onSubmit={handleSubmit} className="space-y-4 pt-2">
-          <div className="space-y-1.5">
-            <label className="text-xs font-medium text-neutral-700 dark:text-neutral-300">
+        <form onSubmit={handleSubmit} className="space-y-3.5 pt-1">
+          <div className="space-y-1">
+            <label className="text-xs font-medium text-slate-700 dark:text-slate-300">
               Challenge Title *
             </label>
             <Input
@@ -155,11 +155,12 @@ export function CreateChallengeDialog({
               placeholder="e.g. 7-Day DSA Sprint"
               disabled={loading}
               maxLength={100}
+              className="h-9"
             />
           </div>
 
-          <div className="space-y-1.5">
-            <label className="text-xs font-medium text-neutral-700 dark:text-neutral-300">
+          <div className="space-y-1">
+            <label className="text-xs font-medium text-slate-700 dark:text-slate-300">
               Description (Optional)
             </label>
             <Input
@@ -168,12 +169,13 @@ export function CreateChallengeDialog({
               placeholder="e.g. Solve problems consistently this week."
               disabled={loading}
               maxLength={500}
+              className="h-9"
             />
           </div>
 
           <div className="grid grid-cols-2 gap-3">
-            <div className="space-y-1.5">
-              <label className="text-xs font-medium text-neutral-700 dark:text-neutral-300">
+            <div className="space-y-1">
+              <label className="text-xs font-medium text-slate-700 dark:text-slate-300">
                 Challenge Type
               </label>
               <select
@@ -189,34 +191,34 @@ export function CreateChallengeDialog({
                   }
                 }}
                 disabled={loading}
-                className="w-full h-9 rounded-md border border-neutral-300 dark:border-neutral-800 bg-white dark:bg-neutral-900 text-neutral-900 dark:text-neutral-100 px-3 text-xs focus:outline-none"
+                className="w-full h-9 rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 px-3 text-xs focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500"
               >
-                <option value="PROBLEM_SOLVING" className="bg-white dark:bg-neutral-900 text-neutral-900 dark:text-neutral-100">Problem Solving</option>
-                <option value="DIFFICULTY" className="bg-white dark:bg-neutral-900 text-neutral-900 dark:text-neutral-100">Specific Difficulty</option>
-                <option value="TOPIC" className="bg-white dark:bg-neutral-900 text-neutral-900 dark:text-neutral-100">Specific Topic</option>
-                <option value="STREAK" className="bg-white dark:bg-neutral-900 text-neutral-900 dark:text-neutral-100">Practice Streak</option>
+                <option value="PROBLEM_SOLVING">Problem Solving</option>
+                <option value="DIFFICULTY">Specific Difficulty</option>
+                <option value="TOPIC">Specific Topic</option>
+                <option value="STREAK">Practice Streak</option>
               </select>
             </div>
 
-            <div className="space-y-1.5">
-              <label className="text-xs font-medium text-neutral-700 dark:text-neutral-300">
+            <div className="space-y-1">
+              <label className="text-xs font-medium text-slate-700 dark:text-slate-300">
                 Target Metric Mode
               </label>
               <select
                 value={targetMode}
                 onChange={(e) => setTargetMode(e.target.value as "PROBLEMS" | "DAYS")}
                 disabled={loading}
-                className="w-full h-9 rounded-md border border-neutral-300 dark:border-neutral-800 bg-white dark:bg-neutral-900 text-neutral-900 dark:text-neutral-100 px-3 text-xs focus:outline-none"
+                className="w-full h-9 rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 px-3 text-xs focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500"
               >
-                <option value="PROBLEMS" className="bg-white dark:bg-neutral-900 text-neutral-900 dark:text-neutral-100">Problems Solved</option>
-                <option value="DAYS" className="bg-white dark:bg-neutral-900 text-neutral-900 dark:text-neutral-100">Qualifying Days</option>
+                <option value="PROBLEMS">Problems Solved</option>
+                <option value="DAYS">Qualifying Days</option>
               </select>
             </div>
           </div>
 
           <div className="grid grid-cols-2 gap-3">
-            <div className="space-y-1.5">
-              <label className="text-xs font-medium text-neutral-700 dark:text-neutral-300">
+            <div className="space-y-1">
+              <label className="text-xs font-medium text-slate-700 dark:text-slate-300">
                 Target Count
               </label>
               <Input
@@ -225,18 +227,19 @@ export function CreateChallengeDialog({
                 onChange={(e) => setTarget(e.target.value)}
                 min={1}
                 disabled={loading}
+                className="h-9"
               />
             </div>
 
             {targetMode === "DAYS" && (
-              <div className="space-y-1.5 flex items-end pb-2">
-                <label className="flex items-center gap-2 text-xs font-medium text-neutral-700 dark:text-neutral-300 cursor-pointer">
+              <div className="space-y-1 flex items-end pb-2">
+                <label className="flex items-center gap-2 text-xs font-medium text-slate-700 dark:text-slate-300 cursor-pointer">
                   <input
                     type="checkbox"
                     checked={consecutiveDays}
                     onChange={(e) => setConsecutiveDays(e.target.checked)}
                     disabled={loading}
-                    className="rounded border-neutral-300 dark:border-neutral-700"
+                    className="rounded border-slate-300 dark:border-slate-700 text-blue-600 focus:ring-blue-500"
                   />
                   <span>Require Consecutive Days</span>
                 </label>
@@ -245,25 +248,25 @@ export function CreateChallengeDialog({
           </div>
 
           <div className="grid grid-cols-2 gap-3">
-            <div className="space-y-1.5">
-              <label className="text-xs font-medium text-neutral-700 dark:text-neutral-300">
+            <div className="space-y-1">
+              <label className="text-xs font-medium text-slate-700 dark:text-slate-300">
                 Difficulty Requirement
               </label>
               <select
                 value={difficulty}
                 onChange={(e) => setDifficulty(e.target.value as "Easy" | "Medium" | "Hard" | "")}
                 disabled={loading}
-                className="w-full h-9 rounded-md border border-neutral-300 dark:border-neutral-800 bg-white dark:bg-neutral-900 text-neutral-900 dark:text-neutral-100 px-3 text-xs focus:outline-none"
+                className="w-full h-9 rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 px-3 text-xs focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500"
               >
-                <option value="" className="bg-white dark:bg-neutral-900 text-neutral-900 dark:text-neutral-100">Any Difficulty (No Restriction)</option>
-                <option value="Easy" className="bg-white dark:bg-neutral-900 text-neutral-900 dark:text-neutral-100">Easy</option>
-                <option value="Medium" className="bg-white dark:bg-neutral-900 text-neutral-900 dark:text-neutral-100">Medium</option>
-                <option value="Hard" className="bg-white dark:bg-neutral-900 text-neutral-900 dark:text-neutral-100">Hard</option>
+                <option value="">Any Difficulty (No Restriction)</option>
+                <option value="Easy">Easy</option>
+                <option value="Medium">Medium</option>
+                <option value="Hard">Hard</option>
               </select>
             </div>
 
-            <div className="space-y-1.5">
-              <label className="text-xs font-medium text-neutral-700 dark:text-neutral-300">
+            <div className="space-y-1">
+              <label className="text-xs font-medium text-slate-700 dark:text-slate-300">
                 Topic Tag (Optional)
               </label>
               <Input
@@ -271,13 +274,14 @@ export function CreateChallengeDialog({
                 onChange={(e) => setTopic(e.target.value)}
                 placeholder="e.g. Array, Dynamic Programming"
                 disabled={loading}
+                className="h-9"
               />
             </div>
           </div>
 
           <div className="grid grid-cols-3 gap-3">
-            <div className="space-y-1.5">
-              <label className="text-xs font-medium text-neutral-700 dark:text-neutral-300">
+            <div className="space-y-1">
+              <label className="text-xs font-medium text-slate-700 dark:text-slate-300">
                 Start Date
               </label>
               <Input
@@ -285,11 +289,12 @@ export function CreateChallengeDialog({
                 value={startDate}
                 onChange={(e) => setStartDate(e.target.value)}
                 disabled={loading}
+                className="h-9"
               />
             </div>
 
-            <div className="space-y-1.5">
-              <label className="text-xs font-medium text-neutral-700 dark:text-neutral-300">
+            <div className="space-y-1">
+              <label className="text-xs font-medium text-slate-700 dark:text-slate-300">
                 End Date
               </label>
               <Input
@@ -297,11 +302,12 @@ export function CreateChallengeDialog({
                 value={endDate}
                 onChange={(e) => setEndDate(e.target.value)}
                 disabled={loading}
+                className="h-9"
               />
             </div>
 
-            <div className="space-y-1.5">
-              <label className="text-xs font-medium text-neutral-700 dark:text-neutral-300">
+            <div className="space-y-1">
+              <label className="text-xs font-medium text-slate-700 dark:text-slate-300">
                 Award Points
               </label>
               <Input
@@ -310,28 +316,30 @@ export function CreateChallengeDialog({
                 onChange={(e) => setPoints(e.target.value)}
                 min={10}
                 disabled={loading}
+                className="h-9"
               />
             </div>
           </div>
 
           {error && (
-            <div className="flex items-center gap-2 rounded-md bg-red-50 dark:bg-red-950/30 p-2.5 text-xs text-red-600 dark:text-red-400 border border-red-200 dark:border-red-900/50">
+            <div className="flex items-center gap-2 rounded-lg bg-red-50 dark:bg-red-950/40 p-2.5 text-xs text-red-600 dark:text-red-400 border border-red-200 dark:border-red-800/60">
               <AlertCircle className="h-4 w-4 shrink-0" />
               <span>{error}</span>
             </div>
           )}
 
-          <div className="flex items-center justify-end gap-2 pt-3 border-t border-neutral-100 dark:border-neutral-800">
+          <div className="flex items-center justify-end gap-2 pt-3 mt-2 border-t border-slate-100 dark:border-slate-800">
             <Button
               type="button"
-              variant="ghost"
+              variant="outline"
               size="sm"
               onClick={() => onOpenChange(false)}
               disabled={loading}
+              className="text-xs"
             >
               Cancel
             </Button>
-            <Button type="submit" size="sm" disabled={loading || !title.trim()} className="gap-2">
+            <Button type="submit" size="sm" disabled={loading || !title.trim()} className="gap-2 text-xs">
               {loading && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
               {loading ? (isEditing ? "Saving..." : "Creating...") : isEditing ? "Save Changes" : "Create Challenge"}
             </Button>

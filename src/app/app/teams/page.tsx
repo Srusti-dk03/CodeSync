@@ -87,56 +87,57 @@ export default function TeamsPage() {
   return (
     <div className="space-y-6 max-w-5xl">
       {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 pb-1 border-b border-slate-200 dark:border-slate-800">
         <div>
-          <h2 className="text-xl font-bold tracking-tight text-neutral-900 dark:text-neutral-100">
+          <h1 className="text-xl font-bold tracking-tight text-slate-900 dark:text-slate-100 flex items-center gap-2">
+            <Users className="h-5 w-5 text-blue-600 dark:text-blue-400" />
             Teams & Peer Accountability
-          </h2>
-          <p className="text-xs text-neutral-500 dark:text-neutral-400 mt-0.5">
+          </h1>
+          <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
             Collaborate, compete on team leaderboards, and stay accountable with study groups.
           </p>
         </div>
 
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-2 self-start sm:self-auto">
           <Button
             variant="outline"
             size="sm"
             onClick={() => setJoinOpen(true)}
-            className="gap-2 cursor-pointer"
+            className="gap-1.5 text-xs h-8"
           >
-            <UserPlus className="h-4 w-4" />
+            <UserPlus className="h-3.5 w-3.5" />
             Join with Code
           </Button>
           <Button
             size="sm"
             onClick={() => setCreateOpen(true)}
-            className="gap-2 cursor-pointer"
+            className="gap-1.5 text-xs h-8"
           >
-            <Plus className="h-4 w-4" />
+            <Plus className="h-3.5 w-3.5" />
             Create Team
           </Button>
         </div>
       </div>
 
       {/* Tabs */}
-      <div className="flex items-center justify-between border-b border-neutral-200 dark:border-neutral-800 pb-3">
-        <div className="flex gap-2">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-200 dark:border-slate-800 pb-3">
+        <div className="flex gap-1.5">
           <button
             onClick={() => setTab("MY_TEAMS")}
-            className={`px-3 py-1.5 text-xs font-semibold rounded-md transition-colors cursor-pointer ${
+            className={`px-3 py-1.5 text-xs font-semibold rounded-lg transition-colors cursor-pointer ${
               tab === "MY_TEAMS"
-                ? "bg-neutral-900 text-white dark:bg-neutral-100 dark:text-neutral-900"
-                : "text-neutral-500 hover:text-neutral-900 dark:hover:text-neutral-100"
+                ? "bg-slate-900 dark:bg-slate-100 text-white dark:text-slate-900 shadow-2xs"
+                : "text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100 hover:bg-slate-100 dark:hover:bg-slate-800"
             }`}
           >
             My Teams ({teams.length})
           </button>
           <button
             onClick={() => setTab("DISCOVER")}
-            className={`px-3 py-1.5 text-xs font-semibold rounded-md transition-colors flex items-center gap-1.5 cursor-pointer ${
+            className={`px-3 py-1.5 text-xs font-semibold rounded-lg transition-colors flex items-center gap-1.5 cursor-pointer ${
               tab === "DISCOVER"
-                ? "bg-neutral-900 text-white dark:bg-neutral-100 dark:text-neutral-900"
-                : "text-neutral-500 hover:text-neutral-900 dark:hover:text-neutral-100"
+                ? "bg-slate-900 dark:bg-slate-100 text-white dark:text-slate-900 shadow-2xs"
+                : "text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100 hover:bg-slate-100 dark:hover:bg-slate-800"
             }`}
           >
             <Globe className="h-3.5 w-3.5" />
@@ -145,13 +146,13 @@ export default function TeamsPage() {
         </div>
 
         {tab === "DISCOVER" && (
-          <div className="relative w-full max-w-xs">
-            <Search className="absolute left-2.5 top-2.5 h-3.5 w-3.5 text-neutral-400" />
+          <div className="relative w-full sm:max-w-xs">
+            <Search className="absolute left-2.5 top-2.5 h-3.5 w-3.5 text-slate-400" />
             <Input
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="Search public teams..."
-              className="pl-8 text-xs h-8"
+              className="pl-8 text-xs h-8.5"
             />
           </div>
         )}
@@ -165,55 +166,56 @@ export default function TeamsPage() {
             <Skeleton className="h-44 w-full rounded-xl" />
           </div>
         ) : error ? (
-          <div className="p-6 text-center text-xs text-red-500 bg-red-50 dark:bg-red-950/20 border border-red-200 dark:border-red-900/50 rounded-lg">
+          <div className="p-6 text-center text-xs text-red-600 dark:text-red-400 bg-red-50 dark:bg-red-950/40 border border-red-200 dark:border-red-800/60 rounded-xl">
             {error}
           </div>
         ) : !teams.length ? (
-          <Card className="border-neutral-200 dark:border-neutral-800 bg-white dark:bg-neutral-900 text-center p-8 sm:p-12">
-            <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-neutral-100 dark:bg-neutral-800 text-neutral-500 mb-4">
-              <Users className="h-6 w-6" />
+          <Card className="border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-center p-8 sm:p-12">
+            <div className="mx-auto flex h-11 w-11 items-center justify-center rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400 mb-3">
+              <Users className="h-5 w-5" />
             </div>
-            <CardTitle className="text-base font-bold text-neutral-900 dark:text-neutral-100">
+            <CardTitle className="text-base font-bold text-slate-900 dark:text-slate-100">
               No Teams Joined Yet
             </CardTitle>
-            <CardDescription className="text-xs text-neutral-500 dark:text-neutral-400 mt-1 max-w-sm mx-auto mb-6">
+            <CardDescription className="text-xs text-slate-500 dark:text-slate-400 mt-1 max-w-sm mx-auto mb-5">
               Create a team or discover public teams to start tracking group stats!
             </CardDescription>
-            <div className="flex justify-center gap-3">
+            <div className="flex justify-center gap-2.5">
               <Button
                 variant="outline"
                 size="sm"
                 onClick={() => setTab("DISCOVER")}
+                className="text-xs"
               >
                 Discover Public Teams
               </Button>
-              <Button size="sm" onClick={() => setCreateOpen(true)}>
+              <Button size="sm" onClick={() => setCreateOpen(true)} className="text-xs">
                 Create First Team
               </Button>
             </div>
           </Card>
         ) : (
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
             {teams.map((team) => (
               <Card
                 key={team.id}
-                className="border-neutral-200 dark:border-neutral-800 bg-white dark:bg-neutral-900 flex flex-col justify-between hover:border-neutral-300 dark:hover:border-neutral-700 transition-colors"
+                className="border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 flex flex-col justify-between hover:border-slate-300 dark:hover:border-slate-700 transition-colors shadow-2xs"
               >
-                <CardHeader className="p-6 pb-3">
+                <CardHeader className="p-5 pb-3">
                   <div className="flex items-start justify-between gap-2 mb-2">
-                    <div className="flex items-center gap-2">
-                      <CardTitle className="text-base font-bold text-neutral-900 dark:text-neutral-100">
+                    <div className="flex items-center gap-2 flex-wrap">
+                      <CardTitle className="text-sm font-bold text-slate-900 dark:text-slate-100">
                         {team.name}
                       </CardTitle>
                       <Badge variant="outline" className="text-[10px] gap-1">
                         {team.visibility === "PUBLIC" ? (
                           <>
-                            <Globe className="h-3 w-3 text-blue-500" />
+                            <Globe className="h-3 w-3 text-blue-600 dark:text-blue-400" />
                             Public
                           </>
                         ) : (
                           <>
-                            <Lock className="h-3 w-3 text-neutral-400" />
+                            <Lock className="h-3 w-3 text-slate-400" />
                             Private
                           </>
                         )}
@@ -225,34 +227,34 @@ export default function TeamsPage() {
                       </Badge>
                     )}
                   </div>
-                  <CardDescription className="text-xs text-neutral-600 dark:text-neutral-400 line-clamp-2">
+                  <CardDescription className="text-xs text-slate-600 dark:text-slate-400 line-clamp-2 leading-relaxed">
                     {team.description || "Peer accountability group."}
                   </CardDescription>
                 </CardHeader>
 
-                <CardContent className="px-6 py-2">
-                  <div className="grid grid-cols-2 gap-2 text-xs py-2 border-t border-b border-neutral-100 dark:border-neutral-800">
+                <CardContent className="px-5 py-2">
+                  <div className="grid grid-cols-2 gap-2 text-xs py-2.5 border-t border-b border-slate-100 dark:border-slate-800">
                     <div>
-                      <span className="text-neutral-400 block text-[11px]">Members</span>
-                      <span className="font-semibold text-neutral-800 dark:text-neutral-200">
+                      <span className="text-slate-500 dark:text-slate-400 block text-[11px]">Members</span>
+                      <span className="font-semibold text-slate-800 dark:text-slate-200">
                         {team.memberCount} members
                       </span>
                     </div>
                     <div>
-                      <span className="text-neutral-400 block text-[11px]">Total Problems</span>
-                      <span className="font-semibold text-neutral-800 dark:text-neutral-200 flex items-center gap-1">
-                        <CheckCircle className="h-3.5 w-3.5 text-emerald-500" />
+                      <span className="text-slate-500 dark:text-slate-400 block text-[11px]">Total Problems</span>
+                      <span className="font-semibold text-slate-800 dark:text-slate-200 flex items-center gap-1">
+                        <CheckCircle className="h-3.5 w-3.5 text-emerald-600 dark:text-emerald-400" />
                         {team.stats.totalSolved} solved
                       </span>
                     </div>
                   </div>
                 </CardContent>
 
-                <CardFooter className="p-6 pt-3">
-                  <Button asChild variant="outline" size="sm" className="w-full justify-between">
+                <CardFooter className="p-5 pt-2">
+                  <Button asChild variant="outline" size="sm" className="w-full justify-between text-xs h-8">
                     <Link href={`/app/teams/${team.id}`}>
                       <span>View Team Dashboard</span>
-                      <ArrowRight className="h-4 w-4" />
+                      <ArrowRight className="h-3.5 w-3.5" />
                     </Link>
                   </Button>
                 </CardFooter>
@@ -268,68 +270,68 @@ export default function TeamsPage() {
             <Skeleton className="h-44 w-full rounded-xl" />
           </div>
         ) : !publicTeams.length ? (
-          <Card className="border-neutral-200 dark:border-neutral-800 bg-white dark:bg-neutral-900 text-center p-8 sm:p-12">
-            <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-blue-50 dark:bg-blue-950/40 text-blue-600 mb-4">
-              <Globe className="h-6 w-6" />
+          <Card className="border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-center p-8 sm:p-12">
+            <div className="mx-auto flex h-11 w-11 items-center justify-center rounded-xl bg-blue-50 dark:bg-blue-950/40 text-blue-600 dark:text-blue-400 border border-blue-200 dark:border-blue-800/60 mb-3">
+              <Globe className="h-5 w-5" />
             </div>
-            <CardTitle className="text-base font-bold text-neutral-900 dark:text-neutral-100">
+            <CardTitle className="text-base font-bold text-slate-900 dark:text-slate-100">
               No Public Teams Available Yet
             </CardTitle>
-            <CardDescription className="text-xs text-neutral-500 dark:text-neutral-400 mt-1 max-w-sm mx-auto mb-6">
+            <CardDescription className="text-xs text-slate-500 dark:text-slate-400 mt-1 max-w-sm mx-auto mb-5">
               Be the first to create a public team for everyone to join!
             </CardDescription>
-            <Button size="sm" onClick={() => setCreateOpen(true)}>
+            <Button size="sm" onClick={() => setCreateOpen(true)} className="text-xs">
               Create a Public Team
             </Button>
           </Card>
         ) : (
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
             {publicTeams.map((team) => {
               const isJoined = teams.some((t) => t.id === team.id) || team.isMember;
               return (
                 <Card
                   key={team.id}
-                  className="border-neutral-200 dark:border-neutral-800 bg-white dark:bg-neutral-900 flex flex-col justify-between hover:border-neutral-300 dark:hover:border-neutral-700 transition-colors"
+                  className="border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 flex flex-col justify-between hover:border-slate-300 dark:hover:border-slate-700 transition-colors shadow-2xs"
                 >
-                  <CardHeader className="p-6 pb-3">
+                  <CardHeader className="p-5 pb-3">
                     <div className="flex items-start justify-between gap-2 mb-2">
-                      <CardTitle className="text-base font-bold text-neutral-900 dark:text-neutral-100">
+                      <CardTitle className="text-sm font-bold text-slate-900 dark:text-slate-100">
                         {team.name}
                       </CardTitle>
-                      <Badge variant="outline" className="text-[10px] gap-1 text-blue-600 border-blue-300">
+                      <Badge variant="accent" className="text-[10px] gap-1">
                         <Globe className="h-3 w-3" />
                         Public Team
                       </Badge>
                     </div>
-                    <CardDescription className="text-xs text-neutral-600 dark:text-neutral-400 line-clamp-2">
+                    <CardDescription className="text-xs text-slate-600 dark:text-slate-400 line-clamp-2 leading-relaxed">
                       {team.description || "Public accountability group open to all members."}
                     </CardDescription>
                   </CardHeader>
 
-                  <CardContent className="px-6 py-2">
-                    <div className="grid grid-cols-2 gap-2 text-xs py-2 border-t border-b border-neutral-100 dark:border-neutral-800">
+                  <CardContent className="px-5 py-2">
+                    <div className="grid grid-cols-2 gap-2 text-xs py-2.5 border-t border-b border-slate-100 dark:border-slate-800">
                       <div>
-                        <span className="text-neutral-400 block text-[11px]">Members</span>
-                        <span className="font-semibold text-neutral-800 dark:text-neutral-200">
+                        <span className="text-slate-500 dark:text-slate-400 block text-[11px]">Members</span>
+                        <span className="font-semibold text-slate-800 dark:text-slate-200">
                           {team.memberCount} members
                         </span>
                       </div>
                       <div>
-                        <span className="text-neutral-400 block text-[11px]">Total Problems</span>
-                        <span className="font-semibold text-neutral-800 dark:text-neutral-200 flex items-center gap-1">
-                          <CheckCircle className="h-3.5 w-3.5 text-emerald-500" />
+                        <span className="text-slate-500 dark:text-slate-400 block text-[11px]">Total Problems</span>
+                        <span className="font-semibold text-slate-800 dark:text-slate-200 flex items-center gap-1">
+                          <CheckCircle className="h-3.5 w-3.5 text-emerald-600 dark:text-emerald-400" />
                           {team.stats.totalSolved} solved
                         </span>
                       </div>
                     </div>
                   </CardContent>
 
-                  <CardFooter className="p-6 pt-3 flex items-center justify-between gap-2">
+                  <CardFooter className="p-5 pt-2 flex items-center justify-between gap-2">
                     {isJoined ? (
-                      <Button asChild variant="outline" size="sm" className="w-full justify-between">
+                      <Button asChild variant="outline" size="sm" className="w-full justify-between text-xs h-8">
                         <Link href={`/app/teams/${team.id}`}>
                           <span>View Team Dashboard</span>
-                          <ArrowRight className="h-4 w-4" />
+                          <ArrowRight className="h-3.5 w-3.5" />
                         </Link>
                       </Button>
                     ) : (
@@ -337,7 +339,7 @@ export default function TeamsPage() {
                         size="sm"
                         onClick={() => handleJoinPublicTeam(team)}
                         disabled={joiningId === team.id}
-                        className="w-full gap-2 cursor-pointer"
+                        className="w-full gap-2 text-xs h-8"
                       >
                         {joiningId === team.id ? (
                           <Loader2 className="h-3.5 w-3.5 animate-spin" />

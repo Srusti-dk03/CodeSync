@@ -32,37 +32,31 @@ export const NAV_ITEMS: NavItem[] = [
     title: "Teams",
     href: "/app/teams",
     icon: Users,
-    comingSoon: true,
   },
   {
     title: "Explore",
     href: "/app/explore",
     icon: Compass,
-    comingSoon: true,
   },
   {
     title: "Challenges",
     href: "/app/challenges",
     icon: Trophy,
-    comingSoon: true,
   },
   {
     title: "Badges",
     href: "/app/badges",
     icon: Award,
-    comingSoon: true,
   },
   {
     title: "Leaderboard",
     href: "/app/leaderboard",
     icon: BarChart2,
-    comingSoon: true,
   },
   {
     title: "Activity",
     href: "/app/activity",
     icon: Activity,
-    comingSoon: true,
   },
   {
     title: "Profile",

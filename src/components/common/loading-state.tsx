@@ -13,29 +13,29 @@ export function LoadingState({
 }: LoadingStateProps) {
   if (type === "skeleton") {
     return (
-      <div className="space-y-4 w-full p-4">
-        <Skeleton className="h-8 w-1/3" />
-        <Skeleton className="h-24 w-full" />
-        <Skeleton className="h-16 w-2/3" />
+      <div className="space-y-3 w-full p-4">
+        <Skeleton className="h-6 w-1/4" />
+        <Skeleton className="h-20 w-full" />
+        <Skeleton className="h-12 w-2/3" />
       </div>
     );
   }
 
   if (type === "card") {
     return (
-      <Card className="w-full">
-        <CardContent className="flex flex-col items-center justify-center p-8 text-center space-y-3">
-          <Loader2 className="h-6 w-6 animate-spin text-neutral-500" />
-          <p className="text-sm text-neutral-500 font-medium">{message}</p>
+      <Card className="w-full border border-slate-200 bg-white">
+        <CardContent className="flex flex-col items-center justify-center p-8 text-center space-y-2.5">
+          <Loader2 className="h-5 w-5 animate-spin text-blue-600" />
+          <p className="text-xs text-slate-500 font-medium">{message}</p>
         </CardContent>
       </Card>
     );
   }
 
   return (
-    <div className="flex flex-col items-center justify-center min-h-[200px] w-full p-6 text-center space-y-3">
-      <Loader2 className="h-6 w-6 animate-spin text-neutral-500" />
-      <p className="text-sm text-neutral-500 dark:text-neutral-400 font-medium">
+    <div className="flex flex-col items-center justify-center min-h-[160px] w-full p-6 text-center space-y-2.5">
+      <Loader2 className="h-5 w-5 animate-spin text-blue-600" />
+      <p className="text-xs text-slate-500 font-medium">
         {message}
       </p>
     </div>

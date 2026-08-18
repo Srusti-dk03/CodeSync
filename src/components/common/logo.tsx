@@ -14,14 +14,14 @@ export function Logo({ className, href = "/" }: LogoProps) {
     <Link
       href={href}
       className={cn(
-        "inline-flex items-center gap-2.5 font-bold tracking-tight text-neutral-900 dark:text-white transition-opacity hover:opacity-90",
+        "inline-flex items-center gap-2.5 font-bold tracking-tight text-slate-900 transition-opacity hover:opacity-90",
         className
       )}
     >
-      <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-neutral-900 dark:bg-neutral-100 text-white dark:text-neutral-900 shadow-xs">
+      <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-blue-600 text-white shadow-xs">
         <Code2 className="h-4 w-4" />
       </div>
-      <span className="text-lg font-semibold tracking-tight">{APP_NAME}</span>
+      <span className="text-base font-semibold tracking-tight text-slate-900">{APP_NAME}</span>
     </Link>
   );
 }

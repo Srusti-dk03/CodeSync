@@ -70,7 +70,7 @@ export default function MasteryPage() {
 
   if (error || !mastery) {
     return (
-      <div className="max-w-5xl p-6 text-center text-xs text-red-500 bg-red-50 dark:bg-red-950/20 border border-red-200 dark:border-red-900/50 rounded-lg">
+      <div className="max-w-5xl p-6 text-center text-xs text-red-600 bg-red-50 border border-red-200 rounded-xl">
         {error || "Failed to load mastery score."}
       </div>
     );
@@ -79,18 +79,18 @@ export default function MasteryPage() {
   return (
     <div className="space-y-6 max-w-5xl">
       {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 pb-1 border-b border-slate-200 dark:border-slate-800">
         <div>
-          <h2 className="text-xl font-bold tracking-tight text-neutral-900 dark:text-neutral-100 flex items-center gap-2">
-            <Brain className="h-5 w-5 text-amber-500" />
+          <h1 className="text-xl font-bold tracking-tight text-slate-900 dark:text-slate-100 flex items-center gap-2">
+            <Brain className="h-5 w-5 text-blue-600 dark:text-blue-400" />
             CodeSync Mastery Profile
-          </h2>
-          <p className="text-xs text-neutral-500 dark:text-neutral-400 mt-0.5">
+          </h1>
+          <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
             Deterministic understanding metric calculated from real verified solutions and problem-solving quality.
           </p>
         </div>
 
-        <Button asChild variant="outline" size="sm" className="gap-2 shrink-0">
+        <Button asChild variant="outline" size="sm" className="gap-1.5 shrink-0 self-start sm:self-auto text-xs h-8">
           <Link href="/app/verify">
             <span>Verify Solution</span>
             <ArrowRight className="h-3.5 w-3.5" />
@@ -100,20 +100,20 @@ export default function MasteryPage() {
 
       {/* COLD START WARNING IF INSUFFICIENT DATA */}
       {!mastery.hasEnoughData ? (
-        <Card className="border-amber-200 dark:border-amber-900/50 bg-amber-50/30 dark:bg-amber-950/10 p-8 text-center space-y-4">
-          <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-amber-100 dark:bg-amber-950/40 text-amber-600">
-            <Brain className="h-6 w-6" />
+        <Card className="border-amber-200 dark:border-amber-900/60 bg-amber-50/40 dark:bg-amber-950/20 p-8 text-center space-y-3 rounded-xl">
+          <div className="mx-auto flex h-11 w-11 items-center justify-center rounded-xl bg-amber-100 dark:bg-amber-950/60 text-amber-600 dark:text-amber-400 border border-amber-200 dark:border-amber-900/60">
+            <Brain className="h-5 w-5" />
           </div>
           <div>
-            <CardTitle className="text-base font-bold text-neutral-900 dark:text-neutral-100">
+            <CardTitle className="text-base font-bold text-slate-900 dark:text-slate-100">
               Mastery Score: Not Enough Data Yet
             </CardTitle>
-            <CardDescription className="text-xs text-neutral-600 dark:text-neutral-400 mt-1 max-w-md mx-auto">
+            <CardDescription className="text-xs text-slate-600 dark:text-slate-400 mt-1 max-w-md mx-auto">
               {mastery.interpretationText}
             </CardDescription>
           </div>
           <div className="pt-2">
-            <Button asChild size="sm">
+            <Button asChild size="sm" className="text-xs">
               <Link href="/app/verify">Complete Understanding Checks</Link>
             </Button>
           </div>
@@ -121,8 +121,8 @@ export default function MasteryPage() {
       ) : (
         <>
           {/* Main Mastery Header Card */}
-          <Card className="border-neutral-200 dark:border-neutral-800 bg-white dark:bg-neutral-900">
-            <CardHeader className="p-6">
+          <Card className="border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-2xs">
+            <CardHeader className="p-5 sm:p-6">
               <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-6">
                 <div className="space-y-2">
                   <div className="flex items-center gap-2">
@@ -132,9 +132,9 @@ export default function MasteryPage() {
                     <Badge
                       variant={
                         mastery.interpretation === "Strong"
-                          ? "default"
+                          ? "success"
                           : mastery.interpretation === "Developing"
-                          ? "secondary"
+                          ? "warning"
                           : "outline"
                       }
                       className="text-[10px]"
@@ -143,16 +143,16 @@ export default function MasteryPage() {
                     </Badge>
                   </div>
 
-                  <p className="text-xs text-neutral-600 dark:text-neutral-400 max-w-xl">
+                  <p className="text-xs text-slate-600 dark:text-slate-400 max-w-xl leading-relaxed">
                     {mastery.interpretationText}
                   </p>
                 </div>
 
-                <div className="text-left md:text-right shrink-0 border-t md:border-t-0 pt-3 md:pt-0 border-neutral-100 dark:border-neutral-800">
-                  <span className="text-4xl font-extrabold text-amber-500 tracking-tight block">
+                <div className="text-left md:text-right shrink-0 border-t md:border-t-0 pt-3 md:pt-0 border-slate-100 dark:border-slate-800">
+                  <span className="text-4xl font-extrabold text-blue-600 dark:text-blue-400 tracking-tight block">
                     {mastery.score}%
                   </span>
-                  <span className="text-xs font-semibold text-neutral-500">
+                  <span className="text-xs font-semibold text-slate-500 dark:text-slate-400">
                     Overall Mastery Score
                   </span>
                 </div>
@@ -161,72 +161,72 @@ export default function MasteryPage() {
           </Card>
 
           {/* Component Score Breakdown Grid */}
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 text-xs">
-            <Card className="border-neutral-200 dark:border-neutral-800">
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
+            <Card className="border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900">
               <CardContent className="p-4 space-y-1.5">
-                <span className="text-neutral-400 block text-[11px]">Understanding (40%)</span>
-                <p className="text-xl font-bold text-neutral-900 dark:text-neutral-100">
+                <span className="text-slate-500 dark:text-slate-400 block text-[11px]">Understanding (40%)</span>
+                <p className="text-xl font-bold text-slate-900 dark:text-slate-100">
                   {mastery.understandingScore}%
                 </p>
-                <div className="h-1.5 w-full bg-neutral-100 dark:bg-neutral-800 rounded-full overflow-hidden">
-                  <div className="h-full bg-amber-500" style={{ width: `${mastery.understandingScore}%` }} />
+                <div className="h-1.5 w-full bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden">
+                  <div className="h-full bg-blue-600 dark:bg-blue-500 rounded-full" style={{ width: `${mastery.understandingScore}%` }} />
                 </div>
               </CardContent>
             </Card>
 
-            <Card className="border-neutral-200 dark:border-neutral-800">
+            <Card className="border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900">
               <CardContent className="p-4 space-y-1.5">
-                <span className="text-neutral-400 block text-[11px]">Difficulty (25%)</span>
-                <p className="text-xl font-bold text-neutral-900 dark:text-neutral-100">
+                <span className="text-slate-500 dark:text-slate-400 block text-[11px]">Difficulty (25%)</span>
+                <p className="text-xl font-bold text-slate-900 dark:text-slate-100">
                   {mastery.difficultyScore}%
                 </p>
-                <div className="h-1.5 w-full bg-neutral-100 dark:bg-neutral-800 rounded-full overflow-hidden">
-                  <div className="h-full bg-blue-500" style={{ width: `${mastery.difficultyScore}%` }} />
+                <div className="h-1.5 w-full bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden">
+                  <div className="h-full bg-indigo-600 dark:bg-indigo-500 rounded-full" style={{ width: `${mastery.difficultyScore}%` }} />
                 </div>
               </CardContent>
             </Card>
 
-            <Card className="border-neutral-200 dark:border-neutral-800">
+            <Card className="border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900">
               <CardContent className="p-4 space-y-1.5">
-                <span className="text-neutral-400 block text-[11px]">Consistency & Streak (20%)</span>
-                <p className="text-xl font-bold text-neutral-900 dark:text-neutral-100">
+                <span className="text-slate-500 dark:text-slate-400 block text-[11px]">Consistency & Streak (20%)</span>
+                <p className="text-xl font-bold text-slate-900 dark:text-slate-100">
                   {mastery.consistencyScore}%
                 </p>
-                <div className="h-1.5 w-full bg-neutral-100 dark:bg-neutral-800 rounded-full overflow-hidden">
-                  <div className="h-full bg-purple-500" style={{ width: `${mastery.consistencyScore}%` }} />
+                <div className="h-1.5 w-full bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden">
+                  <div className="h-full bg-amber-500 rounded-full" style={{ width: `${mastery.consistencyScore}%` }} />
                 </div>
               </CardContent>
             </Card>
 
-            <Card className="border-neutral-200 dark:border-neutral-800">
+            <Card className="border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900">
               <CardContent className="p-4 space-y-1.5">
-                <span className="text-neutral-400 block text-[11px]">Challenges (15%)</span>
-                <p className="text-xl font-bold text-neutral-900 dark:text-neutral-100">
+                <span className="text-slate-500 dark:text-slate-400 block text-[11px]">Challenges (15%)</span>
+                <p className="text-xl font-bold text-slate-900 dark:text-slate-100">
                   {mastery.challengeScore}%
                 </p>
-                <div className="h-1.5 w-full bg-neutral-100 dark:bg-neutral-800 rounded-full overflow-hidden">
-                  <div className="h-full bg-orange-500" style={{ width: `${mastery.challengeScore}%` }} />
+                <div className="h-1.5 w-full bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden">
+                  <div className="h-full bg-emerald-600 dark:bg-emerald-500 rounded-full" style={{ width: `${mastery.challengeScore}%` }} />
                 </div>
               </CardContent>
             </Card>
           </div>
 
           {/* Mastery History Trend Section */}
-          <Card className="border-neutral-200 dark:border-neutral-800 bg-white dark:bg-neutral-900">
-            <CardHeader className="pb-3 border-b border-neutral-100 dark:border-neutral-800">
-              <CardTitle className="text-sm font-semibold text-neutral-900 dark:text-neutral-100 flex items-center gap-2">
-                <LineChart className="h-4 w-4 text-amber-500" />
+          <Card className="border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-2xs">
+            <CardHeader className="p-4 sm:p-5 pb-3 border-b border-slate-100 dark:border-slate-800">
+              <CardTitle className="text-xs font-semibold text-slate-900 dark:text-slate-100 flex items-center gap-2">
+                <LineChart className="h-4 w-4 text-blue-600 dark:text-blue-400" />
                 Mastery Score Trend History
               </CardTitle>
             </CardHeader>
-            <CardContent className="p-6">
+            <CardContent className="p-5 sm:p-6">
               {!history.length ? (
-                <p className="text-xs text-neutral-500 text-center py-4">
+                <p className="text-xs text-slate-500 dark:text-slate-400 text-center py-4">
                   More mastery history will appear as you complete more solution verifications.
                 </p>
               ) : (
                 <div className="space-y-4">
-                  <div className="flex items-end gap-2 h-32 w-full pt-4 border-b border-neutral-200 dark:border-neutral-800 pb-2">
+                  <div className="flex items-end gap-2 h-32 w-full pt-4 border-b border-slate-200 dark:border-slate-800 pb-2">
                     {history.map((h, idx) => {
                       const dateLabel = new Date(h.createdAt).toLocaleDateString(undefined, {
                         month: "numeric",
@@ -237,15 +237,15 @@ export default function MasteryPage() {
                           key={h.id || idx}
                           className="flex-1 flex flex-col items-center gap-1 group relative cursor-pointer"
                         >
-                          <span className="text-[9px] font-mono text-neutral-500 opacity-0 group-hover:opacity-100 transition-opacity">
+                          <span className="text-[9px] font-mono text-slate-600 dark:text-slate-400 opacity-0 group-hover:opacity-100 transition-opacity">
                             {h.score}%
                           </span>
                           <div
                             style={{ height: `${Math.max(10, h.score)}%` }}
-                            className="w-full bg-amber-500 hover:bg-amber-400 rounded-t-sm transition-all"
+                            className="w-full bg-blue-600 hover:bg-blue-500 rounded-t-sm transition-all"
                             title={`${dateLabel}: ${h.score}% Mastery`}
                           />
-                          <span className="text-[9px] text-neutral-400 font-mono truncate">
+                          <span className="text-[9px] text-slate-500 dark:text-slate-400 font-mono truncate">
                             {dateLabel}
                           </span>
                         </div>
@@ -259,10 +259,10 @@ export default function MasteryPage() {
 
           {/* Gemini Qualitative Insights Card */}
           {insights && (
-            <Card className="border-neutral-200 dark:border-neutral-800 bg-white dark:bg-neutral-900">
-              <CardHeader className="pb-3 border-b border-neutral-100 dark:border-neutral-800 flex flex-row items-center justify-between">
-                <CardTitle className="text-sm font-semibold text-neutral-900 dark:text-neutral-100 flex items-center gap-2">
-                  <Sparkles className="h-4 w-4 text-purple-500" />
+            <Card className="border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-2xs">
+              <CardHeader className="p-4 sm:p-5 pb-3 border-b border-slate-100 dark:border-slate-800 flex flex-row items-center justify-between">
+                <CardTitle className="text-xs font-semibold text-slate-900 dark:text-slate-100 flex items-center gap-2">
+                  <Sparkles className="h-4 w-4 text-blue-600 dark:text-blue-400" />
                   Gemini Qualitative AI Insights
                 </CardTitle>
 
@@ -271,35 +271,35 @@ export default function MasteryPage() {
                   size="sm"
                   onClick={handleRefreshInsights}
                   disabled={refreshingInsights}
-                  className="gap-1.5 text-xs h-8"
+                  className="gap-1.5 text-xs h-7"
                 >
-                  <RefreshCw className={`h-3.5 w-3.5 ${refreshingInsights ? "animate-spin" : ""}`} />
-                  Refresh Insights
+                  <RefreshCw className={`h-3 w-3 ${refreshingInsights ? "animate-spin" : ""}`} />
+                  Refresh
                 </Button>
               </CardHeader>
 
-              <CardContent className="p-6 space-y-4 text-xs">
-                <p className="text-neutral-700 dark:text-neutral-300 font-medium">
+              <CardContent className="p-5 sm:p-6 space-y-4 text-xs">
+                <p className="text-slate-800 dark:text-slate-200 font-medium leading-relaxed">
                   {insights.summary}
                 </p>
 
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4 pt-2">
-                  <div className="p-3.5 rounded-lg bg-emerald-50/50 dark:bg-emerald-950/20 border border-emerald-200/60 dark:border-emerald-900/40 space-y-2">
-                    <span className="font-semibold text-emerald-700 dark:text-emerald-400 block">
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5 pt-1">
+                  <div className="p-3.5 rounded-lg bg-emerald-50/60 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-900/60 space-y-1.5">
+                    <span className="font-semibold text-emerald-800 dark:text-emerald-300 block text-[11px]">
                       Strengths Identified:
                     </span>
-                    <ul className="list-disc list-inside space-y-1 text-emerald-800 dark:text-emerald-300">
+                    <ul className="list-disc list-inside space-y-1 text-slate-700 dark:text-slate-300 text-[11px] leading-relaxed">
                       {insights.strengths.map((s, idx) => (
                         <li key={idx}>{s}</li>
                       ))}
                     </ul>
                   </div>
 
-                  <div className="p-3.5 rounded-lg bg-amber-50/50 dark:bg-amber-950/20 border border-amber-200/60 dark:border-amber-900/40 space-y-2">
-                    <span className="font-semibold text-amber-700 dark:text-amber-400 block">
+                  <div className="p-3.5 rounded-lg bg-amber-50/60 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-900/60 space-y-1.5">
+                    <span className="font-semibold text-amber-800 dark:text-amber-300 block text-[11px]">
                       Practice Gaps / Weak Areas:
                     </span>
-                    <ul className="list-disc list-inside space-y-1 text-amber-800 dark:text-amber-300">
+                    <ul className="list-disc list-inside space-y-1 text-slate-700 dark:text-slate-300 text-[11px] leading-relaxed">
                       {insights.weakAreas.map((w, idx) => (
                         <li key={idx}>{w}</li>
                       ))}
@@ -307,16 +307,16 @@ export default function MasteryPage() {
                   </div>
                 </div>
 
-                <div className="p-3.5 rounded-lg bg-neutral-50 dark:bg-neutral-800 space-y-1.5">
-                  <span className="font-semibold text-neutral-900 dark:text-neutral-100 block">
+                <div className="p-3.5 rounded-lg bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 space-y-1.5">
+                  <span className="font-semibold text-slate-900 dark:text-slate-100 block text-[11px]">
                     Actionable Practice Recommendations:
                   </span>
-                  <ul className="list-disc list-inside space-y-1 text-neutral-600 dark:text-neutral-400">
+                  <ul className="list-disc list-inside space-y-1 text-slate-600 dark:text-slate-400 text-[11px] leading-relaxed">
                     {insights.recommendations.map((r, idx) => (
                       <li key={idx}>{r}</li>
                     ))}
                   </ul>
-                  <p className="pt-2 font-medium text-amber-600 dark:text-amber-400">
+                  <p className="pt-2 font-semibold text-blue-700 dark:text-blue-400 text-[11px]">
                     Difficulty Recommendation: {insights.difficultyRecommendation}
                   </p>
                 </div>

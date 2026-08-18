@@ -14,12 +14,12 @@ export function Dialog({ open, onOpenChange, children }: DialogProps) {
   if (!open) return null;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
       <div
-        className="fixed inset-0 bg-black/60 backdrop-blur-xs transition-opacity"
+        className="fixed inset-0 bg-slate-950/40 dark:bg-black/70 backdrop-blur-xs transition-opacity animate-in fade-in"
         onClick={() => onOpenChange(false)}
       />
-      <div className="relative z-50 w-full max-w-lg p-4">{children}</div>
+      <div className="relative z-50 w-full max-w-lg">{children}</div>
     </div>
   );
 }
@@ -36,14 +36,14 @@ export function DialogContent({
   return (
     <div
       className={cn(
-        "relative rounded-lg border border-neutral-200 bg-white p-6 shadow-lg dark:border-neutral-800 dark:bg-neutral-900 text-neutral-950 dark:text-neutral-50",
+        "relative rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-6 shadow-xl text-slate-900 dark:text-slate-100 animate-in fade-in-95 zoom-in-95",
         className
       )}
     >
       {onClose && (
         <button
           onClick={onClose}
-          className="absolute right-4 top-4 rounded-sm opacity-70 transition-opacity hover:opacity-100 focus:outline-none"
+          className="absolute right-4 top-4 rounded-md p-1 text-slate-400 opacity-80 transition-opacity hover:opacity-100 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-slate-700 dark:hover:text-slate-200 focus:outline-none cursor-pointer"
         >
           <X className="h-4 w-4" />
           <span className="sr-only">Close</span>
@@ -76,7 +76,7 @@ export function DialogTitle({
   return (
     <h3
       className={cn(
-        "text-lg font-semibold leading-none tracking-tight",
+        "text-base font-semibold leading-tight tracking-tight text-slate-900 dark:text-slate-100",
         className
       )}
       {...props}

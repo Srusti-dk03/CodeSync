@@ -253,8 +253,8 @@ export default function DashboardPage() {
   if (loading) {
     return (
       <div className="space-y-6 max-w-5xl">
-        <Skeleton className="h-24 w-full rounded-xl" />
-        <Skeleton className="h-32 w-full rounded-xl" />
+        <Skeleton className="h-20 w-full rounded-xl" />
+        <Skeleton className="h-28 w-full rounded-xl" />
         <Skeleton className="h-64 w-full rounded-xl" />
       </div>
     );
@@ -262,9 +262,9 @@ export default function DashboardPage() {
 
   if (error) {
     return (
-      <div className="max-w-5xl p-6 text-center text-xs text-red-500 bg-red-50 dark:bg-red-950/20 border border-red-200 dark:border-red-900/50 rounded-lg">
-        <p className="font-semibold">Unable to load dashboard</p>
-        <p className="mt-1 text-neutral-600 dark:text-neutral-400">{error}</p>
+      <div className="max-w-5xl p-6 text-center text-xs text-red-600 dark:text-red-400 bg-red-50 dark:bg-red-950/40 border border-red-200 dark:border-red-800/60 rounded-xl">
+        <p className="font-semibold text-slate-900 dark:text-slate-100">Unable to load dashboard</p>
+        <p className="mt-1 text-slate-600 dark:text-slate-400">{error}</p>
       </div>
     );
   }
@@ -273,6 +273,22 @@ export default function DashboardPage() {
 
   return (
     <div className="space-y-6 max-w-5xl pb-10">
+      {/* Top Welcome Section */}
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 pb-1 border-b border-slate-200/80 dark:border-slate-800">
+        <div>
+          <h1 className="text-xl font-bold tracking-tight text-slate-900 dark:text-slate-100">Dashboard</h1>
+          <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+            Track your LeetCode progress, understanding, consistency, and growth.
+          </p>
+        </div>
+
+        {mastery && mastery.score > 0 && (
+          <div className="flex items-center gap-2 self-start sm:self-auto bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-lg px-3 py-1.5 shadow-2xs">
+            <span className="text-[11px] font-medium text-slate-500 dark:text-slate-400">Mastery Score</span>
+            <span className="text-sm font-bold text-blue-600 dark:text-blue-400">{mastery.score}%</span>
+          </div>
+        )}
+      </div>
 
       {/* Header Card */}
       {!isFullyConnected || !profile ? (
@@ -295,7 +311,7 @@ export default function DashboardPage() {
       {/* Main Dashboard Grid */}
       {isFullyConnected && profile && (
         <>
-          <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+          <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 items-start">
             <div className="lg:col-span-2 space-y-6">
               <DifficultyBreakdown profile={profile} />
               <RecentSubmissions profile={profile} />

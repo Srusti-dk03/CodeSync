@@ -59,16 +59,16 @@ export default function VerificationDetailPage({
   if (error || !verification) {
     return (
       <div className="max-w-4xl mx-auto space-y-4">
-        <Button asChild variant="ghost" size="sm" className="gap-2">
+        <Button asChild variant="ghost" size="sm" className="gap-2 text-xs text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100">
           <Link href="/app/verification">
             <ArrowLeft className="h-4 w-4" />
             Back to Understanding Center
           </Link>
         </Button>
-        <Card className="border-red-200 dark:border-red-900/50 bg-red-50/20 dark:bg-red-950/10 p-8 text-center space-y-3">
-          <AlertCircle className="h-8 w-8 text-red-500 mx-auto" />
-          <CardTitle className="text-base font-bold">Understanding Check Not Found</CardTitle>
-          <CardDescription className="text-xs text-neutral-600 dark:text-neutral-400">
+        <Card className="border-red-200 dark:border-red-900/60 bg-red-50/40 dark:bg-red-950/20 p-8 text-center space-y-3">
+          <AlertCircle className="h-7 w-7 text-red-600 dark:text-red-400 mx-auto" />
+          <CardTitle className="text-base font-bold text-slate-900 dark:text-slate-100">Understanding Check Not Found</CardTitle>
+          <CardDescription className="text-xs text-slate-600 dark:text-slate-400">
             {error || "Access denied or record does not exist."}
           </CardDescription>
         </Card>
@@ -79,9 +79,9 @@ export default function VerificationDetailPage({
   const dateStr = new Date(verification.createdAt).toLocaleString();
 
   return (
-    <div className="space-y-6 max-w-4xl mx-auto py-4">
+    <div className="space-y-6 max-w-4xl mx-auto py-2">
       <div>
-        <Button asChild variant="ghost" size="sm" className="gap-2">
+        <Button asChild variant="ghost" size="sm" className="gap-2 text-xs text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100">
           <Link href="/app/verification">
             <ArrowLeft className="h-4 w-4" />
             Back to Understanding Center
@@ -90,8 +90,8 @@ export default function VerificationDetailPage({
       </div>
 
       {/* Header Card */}
-      <Card className="border-neutral-200 dark:border-neutral-800 bg-white dark:bg-neutral-900">
-        <CardHeader className="p-6">
+      <Card className="border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900">
+        <CardHeader className="p-5 sm:p-6">
           <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
             <div className="space-y-1">
               <div className="flex items-center gap-2">
@@ -99,7 +99,7 @@ export default function VerificationDetailPage({
                   {verification.difficulty || "Medium"}
                 </Badge>
                 {verification.verificationStatus === "COMPLETED" ? (
-                  <Badge variant="accent" className="gap-1 text-[10px]">
+                  <Badge variant="success" className="gap-1 text-[10px]">
                     <CheckCircle2 className="h-3 w-3" />
                     Completed
                   </Badge>
@@ -110,20 +110,20 @@ export default function VerificationDetailPage({
                 )}
               </div>
 
-              <h2 className="text-2xl font-bold tracking-tight text-neutral-900 dark:text-neutral-100">
+              <h1 className="text-xl font-bold tracking-tight text-slate-900 dark:text-slate-100">
                 {verification.problemTitle}
-              </h2>
-              <p className="text-xs text-neutral-500 font-mono">
+              </h1>
+              <p className="text-xs text-slate-500 dark:text-slate-400 font-mono">
                 Completed on {dateStr}
               </p>
             </div>
 
             {verification.understandingScore !== undefined && (
-              <div className="text-right shrink-0">
-                <span className="text-3xl font-extrabold text-amber-500 block">
+              <div className="text-left md:text-right shrink-0">
+                <span className="text-3xl font-extrabold text-blue-600 dark:text-blue-400 block">
                   {verification.understandingScore}%
                 </span>
-                <span className="text-xs font-semibold text-neutral-500">
+                <span className="text-xs font-semibold text-slate-500 dark:text-slate-400">
                   Understanding Score
                 </span>
               </div>
@@ -134,50 +134,50 @@ export default function VerificationDetailPage({
 
       {/* Category Breakdown & Strengths/Weaknesses */}
       {verification.evaluation && (
-        <Card className="border-neutral-200 dark:border-neutral-800 bg-white dark:bg-neutral-900 space-y-4">
-          <CardHeader className="pb-3 border-b border-neutral-100 dark:border-neutral-800">
-            <CardTitle className="text-sm font-semibold text-neutral-900 dark:text-neutral-100 flex items-center gap-2">
-              <Brain className="h-4 w-4 text-amber-500" />
+        <Card className="border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900">
+          <CardHeader className="p-5 pb-3 border-b border-slate-100 dark:border-slate-800">
+            <CardTitle className="text-xs font-semibold text-slate-900 dark:text-slate-100 flex items-center gap-2">
+              <Brain className="h-4 w-4 text-blue-600 dark:text-blue-400" />
               Category Breakdown & Insights
             </CardTitle>
           </CardHeader>
-          <CardContent className="p-6 space-y-6">
-            <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
-              <div className="p-3 rounded-lg bg-neutral-50 dark:bg-neutral-950 border border-neutral-200 dark:border-neutral-800">
-                <span className="text-neutral-500 block text-[11px]">Concept</span>
-                <span className="font-bold text-sm text-neutral-900 dark:text-neutral-100">
+          <CardContent className="p-5 sm:p-6 space-y-5">
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 text-xs">
+              <div className="p-3 rounded-lg bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 text-center">
+                <span className="text-slate-500 dark:text-slate-400 block text-[11px]">Concept</span>
+                <span className="font-bold text-sm text-slate-900 dark:text-slate-100">
                   {verification.evaluation.concept}%
                 </span>
               </div>
-              <div className="p-3 rounded-lg bg-neutral-50 dark:bg-neutral-950 border border-neutral-200 dark:border-neutral-800">
-                <span className="text-neutral-500 block text-[11px]">Approach</span>
-                <span className="font-bold text-sm text-neutral-900 dark:text-neutral-100">
+              <div className="p-3 rounded-lg bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 text-center">
+                <span className="text-slate-500 dark:text-slate-400 block text-[11px]">Approach</span>
+                <span className="font-bold text-sm text-slate-900 dark:text-slate-100">
                   {verification.evaluation.approach}%
                 </span>
               </div>
-              <div className="p-3 rounded-lg bg-neutral-50 dark:bg-neutral-950 border border-neutral-200 dark:border-neutral-800">
-                <span className="text-neutral-500 block text-[11px]">Complexity</span>
-                <span className="font-bold text-sm text-neutral-900 dark:text-neutral-100">
+              <div className="p-3 rounded-lg bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 text-center">
+                <span className="text-slate-500 dark:text-slate-400 block text-[11px]">Complexity</span>
+                <span className="font-bold text-sm text-slate-900 dark:text-slate-100">
                   {verification.evaluation.complexity}%
                 </span>
               </div>
-              <div className="p-3 rounded-lg bg-neutral-50 dark:bg-neutral-950 border border-neutral-200 dark:border-neutral-800">
-                <span className="text-neutral-500 block text-[11px]">Edge Cases</span>
-                <span className="font-bold text-sm text-neutral-900 dark:text-neutral-100">
+              <div className="p-3 rounded-lg bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 text-center">
+                <span className="text-slate-500 dark:text-slate-400 block text-[11px]">Edge Cases</span>
+                <span className="font-bold text-sm text-slate-900 dark:text-slate-100">
                   {verification.evaluation.edgeCases}%
                 </span>
               </div>
             </div>
 
             {/* Strengths & Improvements */}
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5 text-xs">
               {verification.evaluation.strengths && verification.evaluation.strengths.length > 0 && (
-                <div className="p-3.5 rounded-lg bg-emerald-50/50 dark:bg-emerald-950/20 border border-emerald-200/60 dark:border-emerald-900/40 space-y-1.5">
+                <div className="p-3.5 rounded-lg bg-emerald-50/70 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-900/60 space-y-1.5">
                   <span className="font-semibold text-emerald-700 dark:text-emerald-300 flex items-center gap-1.5 text-[11px]">
                     <Check className="h-3.5 w-3.5" />
                     What you understood well
                   </span>
-                  <ul className="space-y-1 text-emerald-950 dark:text-emerald-200 list-disc list-inside">
+                  <ul className="space-y-1 text-slate-800 dark:text-slate-200 list-disc list-inside text-[11px] leading-relaxed">
                     {verification.evaluation.strengths.map((s, idx) => (
                       <li key={idx}>{s}</li>
                     ))}
@@ -186,12 +186,12 @@ export default function VerificationDetailPage({
               )}
 
               {verification.evaluation.areasToImprove && verification.evaluation.areasToImprove.length > 0 && (
-                <div className="p-3.5 rounded-lg bg-amber-50/50 dark:bg-amber-950/20 border border-amber-200/60 dark:border-amber-900/40 space-y-1.5">
+                <div className="p-3.5 rounded-lg bg-amber-50/70 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-900/60 space-y-1.5">
                   <span className="font-semibold text-amber-700 dark:text-amber-300 flex items-center gap-1.5 text-[11px]">
                     <HelpCircle className="h-3.5 w-3.5" />
                     What you should improve
                   </span>
-                  <ul className="space-y-1 text-amber-950 dark:text-amber-200 list-disc list-inside">
+                  <ul className="space-y-1 text-slate-800 dark:text-slate-200 list-disc list-inside text-[11px] leading-relaxed">
                     {verification.evaluation.areasToImprove.map((item, idx) => (
                       <li key={idx}>{item}</li>
                     ))}
@@ -202,8 +202,8 @@ export default function VerificationDetailPage({
 
             {/* Evaluator Feedback */}
             {verification.evaluation.feedback && (
-              <div className="p-3.5 rounded-lg bg-neutral-50 dark:bg-neutral-950 border border-neutral-200 dark:border-neutral-800 text-xs text-neutral-600 dark:text-neutral-300">
-                <span className="font-semibold text-neutral-900 dark:text-neutral-100 block mb-1">
+              <div className="p-3.5 rounded-lg bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
+                <span className="font-semibold text-slate-900 dark:text-slate-100 block mb-1 text-[11px]">
                   Evaluator Summary
                 </span>
                 <p>{verification.evaluation.feedback}</p>

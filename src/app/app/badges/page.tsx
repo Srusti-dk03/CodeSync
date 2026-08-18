@@ -104,17 +104,18 @@ export default function BadgesPage() {
   return (
     <div className="space-y-6 max-w-5xl">
       {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 pb-1 border-b border-slate-200 dark:border-slate-800">
         <div>
-          <h2 className="text-xl font-bold tracking-tight text-neutral-900 dark:text-neutral-100">
+          <h1 className="text-xl font-bold tracking-tight text-slate-900 dark:text-slate-100 flex items-center gap-2">
+            <Award className="h-5 w-5 text-amber-500" />
             Milestone & Achievement Badges
-          </h2>
-          <p className="text-xs text-neutral-500 dark:text-neutral-400 mt-0.5">
+          </h1>
+          <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
             Earn recognition badges as you solve problems, build streaks, master topics, and complete challenges.
           </p>
         </div>
 
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-2 self-start sm:self-auto">
           <Badge variant="secondary" className="text-xs px-3 py-1 font-semibold">
             {badges.filter((b) => b.earned).length} / {badges.length} Unlocked
           </Badge>
@@ -122,15 +123,15 @@ export default function BadgesPage() {
       </div>
 
       {/* Category Filter Tabs */}
-      <div className="flex items-center gap-1.5 overflow-x-auto pb-2 border-b border-neutral-200 dark:border-neutral-800">
+      <div className="flex items-center gap-1.5 overflow-x-auto pb-1 border-b border-slate-200 dark:border-slate-800">
         {CATEGORIES.map((cat) => (
           <button
             key={cat.key}
             onClick={() => setActiveCategory(cat.key)}
-            className={`px-3 py-1.5 text-xs font-semibold rounded-md transition-colors whitespace-nowrap cursor-pointer ${
+            className={`px-3 py-1.5 text-xs font-semibold rounded-lg transition-colors whitespace-nowrap cursor-pointer ${
               activeCategory === cat.key
-                ? "bg-neutral-900 text-white dark:bg-neutral-100 dark:text-neutral-900"
-                : "text-neutral-500 hover:text-neutral-900 dark:hover:text-neutral-100 bg-neutral-100/60 dark:bg-neutral-800/40"
+                ? "bg-slate-900 dark:bg-slate-100 text-white dark:text-slate-900 shadow-2xs"
+                : "text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100 hover:bg-slate-100 dark:hover:bg-slate-800"
             }`}
           >
             {cat.label}
@@ -145,20 +146,20 @@ export default function BadgesPage() {
           <Skeleton className="h-36 w-full rounded-xl" />
         </div>
       ) : error ? (
-        <div className="p-6 text-center text-xs text-red-500 bg-red-50 dark:bg-red-950/20 border border-red-200 dark:border-red-900/50 rounded-lg">
+        <div className="p-6 text-center text-xs text-red-600 dark:text-red-400 bg-red-50 dark:bg-red-950/40 border border-red-200 dark:border-red-800/60 rounded-xl">
           {error}
         </div>
       ) : (
         <div className="space-y-8">
           {/* Earned Badges Section */}
           <div className="space-y-3">
-            <h3 className="text-sm font-bold text-neutral-900 dark:text-neutral-100 flex items-center gap-2">
-              <CheckCircle2 className="h-4 w-4 text-emerald-500" />
+            <h2 className="text-xs font-semibold text-slate-900 dark:text-slate-100 flex items-center gap-2 uppercase tracking-wider">
+              <CheckCircle2 className="h-4 w-4 text-emerald-600 dark:text-emerald-400" />
               Unlocked Badges ({earnedBadges.length})
-            </h3>
+            </h2>
 
             {!earnedBadges.length ? (
-              <Card className="border-neutral-200 dark:border-neutral-800 p-6 text-center text-xs text-neutral-500">
+              <Card className="border-slate-200 dark:border-slate-800 p-6 text-center text-xs text-slate-500 dark:text-slate-400 bg-white dark:bg-slate-900">
                 No badges unlocked in this category yet. Keep practicing to earn your first badge!
               </Card>
             ) : (
@@ -172,25 +173,25 @@ export default function BadgesPage() {
                   return (
                     <Card
                       key={badge.id}
-                      className="border-neutral-200 dark:border-neutral-800 bg-white dark:bg-neutral-900 hover:border-neutral-300 dark:hover:border-neutral-700 transition-colors flex flex-col justify-between"
+                      className="border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 hover:border-slate-300 dark:hover:border-slate-700 transition-colors shadow-2xs flex flex-col justify-between"
                     >
-                      <CardHeader className="p-5 pb-3">
+                      <CardHeader className="p-4 sm:p-5 pb-2">
                         <div className="flex items-center gap-3">
-                          <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-amber-100 dark:bg-amber-950/40 text-amber-600 dark:text-amber-400 border border-amber-200 dark:border-amber-900/50">
+                          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-amber-50 dark:bg-amber-950/40 text-amber-600 dark:text-amber-400 border border-amber-200 dark:border-amber-900/50">
                             <Icon className="h-5 w-5" />
                           </div>
                           <div>
-                            <CardTitle className="text-sm font-bold text-neutral-900 dark:text-neutral-100">
+                            <CardTitle className="text-xs font-bold text-slate-900 dark:text-slate-100">
                               {badge.name}
                             </CardTitle>
-                            <Badge variant="accent" className="text-[9px] py-0 mt-0.5">
+                            <Badge variant="success" className="text-[9px] py-0 mt-0.5 font-normal">
                               Earned {dateStr}
                             </Badge>
                           </div>
                         </div>
                       </CardHeader>
-                      <CardContent className="px-5 pb-4">
-                        <CardDescription className="text-xs text-neutral-600 dark:text-neutral-400">
+                      <CardContent className="px-4 sm:px-5 pb-4">
+                        <CardDescription className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
                           {badge.description}
                         </CardDescription>
                       </CardContent>
@@ -203,10 +204,10 @@ export default function BadgesPage() {
 
           {/* Locked Badges Section */}
           <div className="space-y-3">
-            <h3 className="text-sm font-bold text-neutral-500 dark:text-neutral-400 flex items-center gap-2">
-              <Lock className="h-4 w-4 text-neutral-400" />
+            <h2 className="text-xs font-semibold text-slate-500 dark:text-slate-400 flex items-center gap-2 uppercase tracking-wider">
+              <Lock className="h-3.5 w-3.5 text-slate-400" />
               Locked Badges ({lockedBadges.length})
-            </h3>
+            </h2>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
               {lockedBadges.map((badge) => {
@@ -217,42 +218,42 @@ export default function BadgesPage() {
                 return (
                   <Card
                     key={badge.id}
-                    className="border-neutral-200 dark:border-neutral-800 bg-neutral-50/50 dark:bg-neutral-900/40 hover:opacity-100 transition-opacity flex flex-col justify-between"
+                    className="border-slate-200 dark:border-slate-800/80 bg-slate-50/50 dark:bg-slate-900/40 hover:bg-slate-50 dark:hover:bg-slate-900/60 transition-colors flex flex-col justify-between"
                   >
                     <div>
-                      <CardHeader className="p-5 pb-3">
+                      <CardHeader className="p-4 sm:p-5 pb-2">
                         <div className="flex items-center gap-3">
-                          <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-neutral-200/60 dark:bg-neutral-800 text-neutral-400">
+                          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-400 dark:text-slate-500 border border-slate-200 dark:border-slate-700">
                             <Icon className="h-5 w-5" />
                           </div>
                           <div>
-                            <CardTitle className="text-sm font-bold text-neutral-700 dark:text-neutral-300">
+                            <CardTitle className="text-xs font-bold text-slate-700 dark:text-slate-300">
                               {badge.name}
                             </CardTitle>
-                            <Badge variant="outline" className="text-[9px] py-0 mt-0.5 text-neutral-400">
+                            <Badge variant="secondary" className="text-[9px] py-0 mt-0.5 text-slate-400 dark:text-slate-500">
                               Locked
                             </Badge>
                           </div>
                         </div>
                       </CardHeader>
-                      <CardContent className="px-5 pb-3">
-                        <CardDescription className="text-xs text-neutral-500">
+                      <CardContent className="px-4 sm:px-5 pb-2">
+                        <CardDescription className="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">
                           {badge.description}
                         </CardDescription>
                       </CardContent>
                     </div>
 
                     {prog && (
-                      <div className="px-5 pb-4 pt-1">
-                        <div className="flex items-center justify-between text-[11px] font-medium text-neutral-500 mb-1">
+                      <div className="px-4 sm:px-5 pb-4 pt-1">
+                        <div className="flex items-center justify-between text-[11px] font-medium text-slate-500 dark:text-slate-400 mb-1">
                           <span>Progress</span>
                           <span>
                             {prog.current} / {prog.target} {prog.unit || ""}
                           </span>
                         </div>
-                        <div className="h-1.5 w-full rounded-full bg-neutral-200 dark:bg-neutral-800 overflow-hidden">
+                        <div className="h-1.5 w-full rounded-full bg-slate-200 dark:bg-slate-800 overflow-hidden">
                           <div
-                            className="h-full bg-neutral-400 dark:bg-neutral-600 rounded-full transition-all"
+                            className="h-full bg-slate-400 dark:bg-slate-600 rounded-full transition-all"
                             style={{ width: `${percent}%` }}
                           />
                         </div>

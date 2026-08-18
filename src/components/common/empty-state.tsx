@@ -17,18 +17,18 @@ export function EmptyState({
   icon: Icon = Inbox,
 }: EmptyStateProps) {
   return (
-    <div className="flex flex-col items-center justify-center min-h-[220px] rounded-lg border border-dashed border-neutral-300 dark:border-neutral-800 p-8 text-center bg-neutral-50/50 dark:bg-neutral-900/20">
-      <div className="flex h-12 w-12 items-center justify-center rounded-full bg-neutral-100 dark:bg-neutral-800 text-neutral-500 mb-3">
-        <Icon className="h-6 w-6" />
+    <div className="flex flex-col items-center justify-center min-h-[180px] rounded-xl border border-dashed border-slate-200 p-6 text-center bg-slate-50/50">
+      <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-slate-100 text-slate-400 mb-2.5">
+        <Icon className="h-5 w-5" />
       </div>
-      <h3 className="text-sm font-semibold text-neutral-900 dark:text-neutral-100">
+      <h3 className="text-xs font-semibold text-slate-800">
         {title}
       </h3>
-      <p className="text-xs text-neutral-500 dark:text-neutral-400 mt-1 max-w-sm mb-4">
+      <p className="text-[11px] text-slate-500 mt-1 max-w-sm mb-3.5 leading-relaxed">
         {description}
       </p>
       {actionLabel && onAction && (
-        <Button variant="outline" size="sm" onClick={onAction}>
+        <Button variant="outline" size="sm" onClick={onAction} className="text-xs">
           {actionLabel}
         </Button>
       )}

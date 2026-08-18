@@ -164,16 +164,16 @@ export default function TeamDashboardPage({
   if (error || !team) {
     return (
       <div className="max-w-5xl space-y-4">
-        <Button asChild variant="ghost" size="sm" className="gap-2">
+        <Button asChild variant="ghost" size="sm" className="gap-2 text-xs text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100">
           <Link href="/app/teams">
             <ArrowLeft className="h-4 w-4" />
             Back to Teams
           </Link>
         </Button>
-        <Card className="border-red-200 dark:border-red-900/50 bg-red-50/20 dark:bg-red-950/10 p-8 text-center space-y-3">
-          <AlertCircle className="h-8 w-8 text-red-500 mx-auto" />
-          <CardTitle className="text-base font-bold">Access Restricted</CardTitle>
-          <CardDescription className="text-xs text-neutral-600 dark:text-neutral-400">
+        <Card className="border-red-200 dark:border-red-900/60 bg-red-50/40 dark:bg-red-950/20 p-8 text-center space-y-3">
+          <AlertCircle className="h-7 w-7 text-red-600 dark:text-red-400 mx-auto" />
+          <CardTitle className="text-base font-bold text-slate-900 dark:text-slate-100">Access Restricted</CardTitle>
+          <CardDescription className="text-xs text-slate-600 dark:text-slate-400">
             {error || "Team not found or access denied."}
           </CardDescription>
         </Card>
@@ -188,7 +188,7 @@ export default function TeamDashboardPage({
     <div className="space-y-6 max-w-5xl">
       {/* Back Button */}
       <div>
-        <Button asChild variant="ghost" size="sm" className="gap-2">
+        <Button asChild variant="ghost" size="sm" className="gap-2 text-xs text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100">
           <Link href="/app/teams">
             <ArrowLeft className="h-4 w-4" />
             Back to Teams
@@ -197,31 +197,31 @@ export default function TeamDashboardPage({
       </div>
 
       {actionMessage && (
-        <div className="flex items-center gap-2 rounded-lg border border-emerald-200 dark:border-emerald-900/50 bg-emerald-50 dark:bg-emerald-950/20 p-3 text-xs text-emerald-700 dark:text-emerald-300">
+        <div className="flex items-center gap-2 rounded-lg border border-emerald-200 dark:border-emerald-900/60 bg-emerald-50 dark:bg-emerald-950/40 p-3 text-xs text-emerald-700 dark:text-emerald-400">
           <CheckCircle2 className="h-4 w-4 shrink-0" />
           <span>{actionMessage}</span>
         </div>
       )}
 
       {/* Team Header Card */}
-      <Card className="border-neutral-200 dark:border-neutral-800 bg-white dark:bg-neutral-900">
-        <CardHeader className="p-6">
+      <Card className="border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900">
+        <CardHeader className="p-5 sm:p-6">
           <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
             <div>
-              <div className="flex items-center gap-2.5">
-                <h2 className="text-2xl font-bold tracking-tight text-neutral-900 dark:text-neutral-100">
+              <div className="flex items-center gap-2 flex-wrap">
+                <h1 className="text-xl font-bold tracking-tight text-slate-900 dark:text-slate-100">
                   {team.name}
-                </h2>
+                </h1>
                 <Badge variant="outline" className="text-[10px]">
                   {team.visibility === "PUBLIC" ? "Public Team" : "Private Team"}
                 </Badge>
                 {isMember && (
                   <Badge variant={isOwner ? "default" : "secondary"} className="text-[10px]">
-                    Your Role: {team.myRole}
+                    Role: {team.myRole}
                   </Badge>
                 )}
               </div>
-              <p className="text-xs text-neutral-500 dark:text-neutral-400 mt-1 max-w-xl">
+              <p className="text-xs text-slate-600 dark:text-slate-400 mt-1 max-w-xl leading-relaxed">
                 {team.description || "Peer accountability group."}
               </p>
             </div>
@@ -232,7 +232,7 @@ export default function TeamDashboardPage({
                   size="sm"
                   onClick={handleJoinPublic}
                   disabled={regenerating}
-                  className="gap-2"
+                  className="gap-2 text-xs h-8"
                 >
                   Join Team
                 </Button>
@@ -240,17 +240,17 @@ export default function TeamDashboardPage({
                 <>
                   {/* Invite Code Action (for private teams or members) */}
                   {team.inviteCode && (
-                    <div className="flex items-center gap-1.5 rounded-md border border-neutral-200 dark:border-neutral-700 bg-neutral-50 dark:bg-neutral-800 p-1 px-2 text-xs font-mono">
-                      <span className="text-neutral-400 text-[10px]">Code:</span>
-                      <span className="font-bold text-neutral-900 dark:text-neutral-100">
+                    <div className="flex items-center gap-1.5 rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950 p-1 px-2.5 text-xs font-mono">
+                      <span className="text-slate-500 dark:text-slate-400 text-[10px]">Code:</span>
+                      <span className="font-bold text-slate-900 dark:text-slate-100">
                         {team.inviteCode}
                       </span>
                       <button
                         onClick={handleCopyInviteCode}
-                        className="ml-1 text-neutral-500 hover:text-neutral-900 dark:hover:text-neutral-100 cursor-pointer"
+                        className="ml-1 text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100 cursor-pointer p-0.5"
                         title="Copy Invite Code"
                       >
-                        {copied ? <Check className="h-3.5 w-3.5 text-emerald-500" /> : <Copy className="h-3.5 w-3.5" />}
+                        {copied ? <Check className="h-3.5 w-3.5 text-emerald-600 dark:text-emerald-400" /> : <Copy className="h-3.5 w-3.5" />}
                       </button>
                     </div>
                   )}
@@ -262,7 +262,7 @@ export default function TeamDashboardPage({
                         size="sm"
                         onClick={handleToggleVisibility}
                         disabled={regenerating}
-                        className="gap-1.5 text-xs cursor-pointer"
+                        className="gap-1.5 text-xs h-8"
                         title={`Make Team ${team.visibility === "PUBLIC" ? "Private" : "Public"}`}
                       >
                         Make {team.visibility === "PUBLIC" ? "Private" : "Public"}
@@ -274,7 +274,7 @@ export default function TeamDashboardPage({
                           size="sm"
                           onClick={handleRegenerateCode}
                           disabled={regenerating}
-                          className="gap-1.5 text-xs"
+                          className="gap-1.5 text-xs h-8"
                           title="Generate a new private invite code"
                         >
                           <RefreshCw className={`h-3.5 w-3.5 ${regenerating ? "animate-spin" : ""}`} />
@@ -288,7 +288,7 @@ export default function TeamDashboardPage({
                     variant="ghost"
                     size="sm"
                     onClick={handleLeaveTeam}
-                    className="gap-1.5 text-xs text-neutral-500 hover:text-red-600"
+                    className="gap-1.5 text-xs h-8 text-slate-500 dark:text-slate-400 hover:text-red-600 dark:hover:text-red-400 hover:bg-red-50 dark:hover:bg-red-950/40"
                   >
                     <LogOut className="h-3.5 w-3.5" />
                     Leave
@@ -301,38 +301,38 @@ export default function TeamDashboardPage({
       </Card>
 
       {/* Aggregate Statistics Overview */}
-      <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
-        <Card className="border-neutral-200 dark:border-neutral-800">
-          <CardContent className="p-4 space-y-1">
-            <span className="text-xs text-neutral-400">Team Total Solved</span>
-            <p className="text-2xl font-bold text-neutral-900 dark:text-neutral-100">
+      <div className="grid grid-cols-2 sm:grid-cols-4 gap-3.5">
+        <Card className="border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900">
+          <CardContent className="p-4 space-y-0.5">
+            <span className="text-[11px] text-slate-500 dark:text-slate-400 font-medium">Team Total Solved</span>
+            <p className="text-xl font-extrabold text-slate-900 dark:text-slate-100">
               {team.stats.totalSolved}
             </p>
           </CardContent>
         </Card>
 
-        <Card className="border-neutral-200 dark:border-neutral-800">
-          <CardContent className="p-4 space-y-1">
-            <span className="text-xs text-emerald-600 font-medium">Easy Solved</span>
-            <p className="text-2xl font-bold text-emerald-600 dark:text-emerald-400">
+        <Card className="border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900">
+          <CardContent className="p-4 space-y-0.5">
+            <span className="text-[11px] text-emerald-700 dark:text-emerald-400 font-medium">Easy Solved</span>
+            <p className="text-xl font-extrabold text-emerald-700 dark:text-emerald-400">
               {team.stats.easySolved}
             </p>
           </CardContent>
         </Card>
 
-        <Card className="border-neutral-200 dark:border-neutral-800">
-          <CardContent className="p-4 space-y-1">
-            <span className="text-xs text-amber-600 font-medium">Medium Solved</span>
-            <p className="text-2xl font-bold text-amber-600 dark:text-amber-400">
+        <Card className="border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900">
+          <CardContent className="p-4 space-y-0.5">
+            <span className="text-[11px] text-amber-700 dark:text-amber-400 font-medium">Medium Solved</span>
+            <p className="text-xl font-extrabold text-amber-700 dark:text-amber-400">
               {team.stats.mediumSolved}
             </p>
           </CardContent>
         </Card>
 
-        <Card className="border-neutral-200 dark:border-neutral-800">
-          <CardContent className="p-4 space-y-1">
-            <span className="text-xs text-red-600 font-medium">Hard Solved</span>
-            <p className="text-2xl font-bold text-red-600 dark:text-red-400">
+        <Card className="border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900">
+          <CardContent className="p-4 space-y-0.5">
+            <span className="text-[11px] text-red-700 dark:text-red-400 font-medium">Hard Solved</span>
+            <p className="text-xl font-extrabold text-red-700 dark:text-red-400">
               {team.stats.hardSolved}
             </p>
           </CardContent>
@@ -343,17 +343,17 @@ export default function TeamDashboardPage({
       <TeamLeaderboard teamId={team.id} />
 
       {/* Team Members List */}
-      <Card className="border-neutral-200 dark:border-neutral-800 bg-white dark:bg-neutral-900">
-        <CardHeader className="pb-3 flex flex-row items-center justify-between">
-          <CardTitle className="text-sm font-semibold text-neutral-900 dark:text-neutral-100 flex items-center gap-2">
-            <Users className="h-4 w-4 text-neutral-500" />
+      <Card className="border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 overflow-hidden">
+        <CardHeader className="p-4 sm:p-5 pb-3 flex flex-row items-center justify-between">
+          <CardTitle className="text-xs font-semibold text-slate-900 dark:text-slate-100 flex items-center gap-2">
+            <Users className="h-3.5 w-3.5 text-slate-400" />
             Team Members ({team.memberCount})
           </CardTitle>
         </CardHeader>
         <CardContent className="p-0">
-          <div className="overflow-x-auto">
-            <table className="w-full text-left text-xs">
-              <thead className="bg-neutral-50 dark:bg-neutral-900 text-neutral-500 border-y border-neutral-200 dark:border-neutral-800 font-medium">
+          <div className="overflow-x-auto w-full">
+            <table className="w-full text-left text-xs min-w-[500px]">
+              <thead className="bg-slate-50 dark:bg-slate-800/60 text-slate-500 dark:text-slate-400 border-y border-slate-200 dark:border-slate-800 font-medium text-[11px]">
                 <tr>
                   <th className="px-4 py-2.5">Member</th>
                   <th className="px-4 py-2.5">Role</th>
@@ -362,17 +362,17 @@ export default function TeamDashboardPage({
                   {isOwner && <th className="px-4 py-2.5 text-right">Action</th>}
                 </tr>
               </thead>
-              <tbody className="divide-y divide-neutral-100 dark:divide-neutral-800">
+              <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
                 {team.members?.map((member) => (
-                  <tr key={member.userId} className="hover:bg-neutral-50/50 dark:hover:bg-neutral-900/50">
+                  <tr key={member.userId} className="hover:bg-slate-50/70 dark:hover:bg-slate-800/40 transition-colors">
                     <td className="px-4 py-3">
-                      <div className="flex items-center gap-3">
+                      <div className="flex items-center gap-2.5">
                         <Avatar
                           src={member.profileImage}
                           fallback={member.name.substring(0, 2)}
                           className="h-7 w-7"
                         />
-                        <span className="font-medium text-neutral-900 dark:text-neutral-100">
+                        <span className="font-medium text-slate-900 dark:text-slate-100">
                           {member.name}
                         </span>
                       </div>
@@ -382,10 +382,10 @@ export default function TeamDashboardPage({
                         {member.role}
                       </Badge>
                     </td>
-                    <td className="px-4 py-3 font-mono text-neutral-600 dark:text-neutral-400">
-                      {member.leetcodeUsername ? `@${member.leetcodeUsername}` : <span className="text-neutral-400 italic">Not connected</span>}
+                    <td className="px-4 py-3 font-mono text-slate-600 dark:text-slate-400">
+                      {member.leetcodeUsername ? `@${member.leetcodeUsername}` : <span className="text-slate-400 italic">Not connected</span>}
                     </td>
-                    <td className="px-4 py-3 text-right font-semibold text-neutral-900 dark:text-neutral-100">
+                    <td className="px-4 py-3 text-right font-semibold text-slate-900 dark:text-slate-100">
                       {member.problemsSolved?.total || 0}
                     </td>
                     {isOwner && (
@@ -393,7 +393,7 @@ export default function TeamDashboardPage({
                         {member.role !== "OWNER" && (
                           <button
                             onClick={() => handleRemoveMember(member.userId, member.name)}
-                            className="text-neutral-400 hover:text-red-600 transition-colors p-1"
+                            className="text-slate-400 hover:text-red-600 dark:hover:text-red-400 transition-colors p-1"
                             title="Remove member"
                           >
                             <Trash2 className="h-3.5 w-3.5" />

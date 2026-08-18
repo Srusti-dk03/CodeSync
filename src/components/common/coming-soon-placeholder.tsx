@@ -19,29 +19,29 @@ export function ComingSoonPlaceholder({
     <div className="space-y-6 max-w-4xl">
       <div>
         <div className="flex items-center gap-2">
-          <h2 className="text-xl font-bold tracking-tight text-neutral-900 dark:text-neutral-100">
+          <h2 className="text-xl font-bold tracking-tight text-slate-900 dark:text-slate-100">
             {title}
           </h2>
-          <Badge variant="outline" className="text-xs font-normal">
-            Planned Feature
+          <Badge variant="outline" className="text-[10px]">
+            Planned Module
           </Badge>
         </div>
-        <p className="text-xs text-neutral-500 dark:text-neutral-400 mt-0.5">
+        <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
           {description}
         </p>
       </div>
 
-      <Card className="border-neutral-200 dark:border-neutral-800 bg-white dark:bg-neutral-900/50">
-        <CardHeader className="text-center p-8 sm:p-12 space-y-4">
-          <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-neutral-100 dark:bg-neutral-800 text-neutral-600 dark:text-neutral-400">
-            <Icon className="h-7 w-7" />
+      <Card className="border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900">
+        <CardHeader className="text-center p-8 sm:p-12 space-y-3">
+          <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400">
+            <Icon className="h-6 w-6" />
           </div>
           <div className="space-y-1">
-            <CardTitle className="text-lg font-semibold">
+            <CardTitle className="text-base font-semibold text-slate-900 dark:text-slate-100">
               {title} Section
             </CardTitle>
-            <CardDescription className="text-sm max-w-md mx-auto">
-              This module will be introduced in {step} as part of the CodeSync roadmap.
+            <CardDescription className="text-xs text-slate-500 dark:text-slate-400 max-w-md mx-auto">
+              This module will be introduced in {step} as part of the CodeSync developer roadmap.
             </CardDescription>
           </div>
           <div className="pt-2 flex justify-center">
