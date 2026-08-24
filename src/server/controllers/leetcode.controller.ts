@@ -6,6 +6,78 @@ import { AppError } from "../middleware/error.middleware";
 import { config } from "../config";
 
 export class LeetCodeController {
+  public async startVerification(
+    req: AuthenticatedRequest,
+    res: Response,
+    next: NextFunction
+  ) {
+    try {
+      const clerkUserId = req.auth?.userId;
+      if (!clerkUserId) return next(new AppError("Unauthorized", 401));
+
+      const { username } = req.body;
+      if (!username || typeof username !== "string" || !username.trim()) {
+        return next(new AppError("Please provide a valid LeetCode username", 400));
+      }
+
+      const result = await leetCodeService.startVerificationSession(
+        clerkUserId,
+        username
+      );
+      return res.status(200).json(result);
+    } catch (error) {
+      return next(error);
+    }
+  }
+
+  public async getVerificationStatus(
+    req: AuthenticatedRequest,
+    res: Response,
+    next: NextFunction
+  ) {
+    try {
+      const clerkUserId = req.auth?.userId;
+      if (!clerkUserId) return next(new AppError("Unauthorized", 401));
+
+      const result = await leetCodeService.checkVerificationStatus(clerkUserId);
+      return res.status(200).json(result);
+    } catch (error) {
+      return next(error);
+    }
+  }
+
+  public async cancelVerification(
+    req: AuthenticatedRequest,
+    res: Response,
+    next: NextFunction
+  ) {
+    try {
+      const clerkUserId = req.auth?.userId;
+      if (!clerkUserId) return next(new AppError("Unauthorized", 401));
+
+      const result = await leetCodeService.cancelVerificationSession(clerkUserId);
+      return res.status(200).json(result);
+    } catch (error) {
+      return next(error);
+    }
+  }
+
+  public async regenerateProblem(
+    req: AuthenticatedRequest,
+    res: Response,
+    next: NextFunction
+  ) {
+    try {
+      const clerkUserId = req.auth?.userId;
+      if (!clerkUserId) return next(new AppError("Unauthorized", 401));
+
+      const result = await leetCodeService.regenerateAssignedProblem(clerkUserId);
+      return res.status(200).json(result);
+    } catch (error) {
+      return next(error);
+    }
+  }
+
   public async connect(
     req: AuthenticatedRequest,
     res: Response,
@@ -20,7 +92,7 @@ export class LeetCodeController {
         return next(new AppError("Please provide a valid LeetCode username", 400));
       }
 
-      const result = await leetCodeService.connectProfile(clerkUserId, username);
+      const result = await leetCodeService.startVerificationSession(clerkUserId, username);
       return res.status(200).json(result);
     } catch (error) {
       return next(error);
@@ -36,7 +108,7 @@ export class LeetCodeController {
       const clerkUserId = req.auth?.userId;
       if (!clerkUserId) return next(new AppError("Unauthorized", 401));
 
-      const result = await leetCodeService.verifyProfile(clerkUserId);
+      const result = await leetCodeService.checkVerificationStatus(clerkUserId);
       return res.status(200).json(result);
     } catch (error) {
       return next(error);

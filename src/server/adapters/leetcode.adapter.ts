@@ -239,35 +239,146 @@ export class LeetCodeAdapter {
   }
 
   /**
-   * Check if a verification URL or token exists in the public Websites section of the user's profile.
+   * Fetch recent submissions for a specific LeetCode user.
    */
-  public async checkVerificationCode(
+  public async fetchRecentSubmissions(
     username: string,
-    verificationCode: string,
-    verificationUrl?: string
-  ): Promise<boolean> {
-    if (!verificationCode || !verificationCode.trim()) return false;
-    const profile = await this.fetchUserProfile(username);
-
-    const tokenToFind = verificationCode.trim().toLowerCase();
-    const urlToFind = verificationUrl ? verificationUrl.trim().toLowerCase() : "";
-
-    const websites = Array.isArray(profile.websites) ? profile.websites : [];
-
-    for (const site of websites) {
-      if (typeof site === "string") {
-        const normalizedSite = site.trim().toLowerCase();
-        // Check if site equals or contains the exact verification URL or unique token
-        if (
-          (urlToFind && normalizedSite.includes(urlToFind)) ||
-          normalizedSite.includes(tokenToFind)
-        ) {
-          return true;
-        }
-      }
+    limit: number = 20
+  ): Promise<NormalizedSubmission[]> {
+    const trimmedUsername = username.trim();
+    if (!trimmedUsername) {
+      throw new AppError("LeetCode username cannot be empty", 400);
     }
 
-    return false;
+    const query = `
+      query getRecentSubmissions($username: String!, $limit: Int!) {
+        recentSubmissionList(username: $username, limit: $limit) {
+          title
+          titleSlug
+          statusDisplay
+          lang
+          timestamp
+        }
+      }
+    `;
+
+    try {
+      const response = await fetch(this.graphqlEndpoint, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "User-Agent":
+            "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36",
+          Referer: "https://leetcode.com",
+        },
+        body: JSON.stringify({
+          query,
+          variables: { username: trimmedUsername, limit },
+        }),
+      });
+
+      if (!response.ok) {
+        throw new AppError(
+          `LeetCode API returned status ${response.status}`,
+          502
+        );
+      }
+
+      const json = await response.json();
+      const rawSubmissions = json.data?.recentSubmissionList || [];
+
+      return rawSubmissions.map(
+        (sub: {
+          title: string;
+          titleSlug: string;
+          statusDisplay: string;
+          lang: string;
+          timestamp: string | number;
+        }) => ({
+          title: sub.title || "Untitled Problem",
+          titleSlug: sub.titleSlug || "",
+          statusDisplay: sub.statusDisplay || "Submitted",
+          lang: sub.lang || "unknown",
+          timestamp: Number(sub.timestamp) || Math.floor(Date.now() / 1000),
+        })
+      );
+    } catch (error: unknown) {
+      if (error instanceof AppError) throw error;
+      console.error("LeetCodeAdapter fetchRecentSubmissions error:", error);
+      throw new AppError(
+        "Failed to fetch recent LeetCode submissions",
+        502
+      );
+    }
+  }
+
+  /**
+   * Fetch problem details and check availability/free status for assigned verification problem.
+   */
+  public async fetchQuestionDetailsForVerification(titleSlug: string): Promise<{
+    questionId: string;
+    questionFrontendId: string;
+    title: string;
+    titleSlug: string;
+    isPaidOnly: boolean;
+    difficulty: string;
+    url: string;
+  }> {
+    const slug = titleSlug.trim();
+    if (!slug) throw new AppError("Problem slug is required", 400);
+
+    const query = `
+      query getQuestionDetailForVerification($titleSlug: String!) {
+        question(titleSlug: $titleSlug) {
+          questionId
+          questionFrontendId
+          title
+          titleSlug
+          isPaidOnly
+          difficulty
+        }
+      }
+    `;
+
+    try {
+      const response = await fetch(this.graphqlEndpoint, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "User-Agent":
+            "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36",
+          Referer: "https://leetcode.com",
+        },
+        body: JSON.stringify({
+          query,
+          variables: { titleSlug: slug },
+        }),
+      });
+
+      if (!response.ok) {
+        throw new AppError(`LeetCode API returned status ${response.status}`, 502);
+      }
+
+      const json = await response.json();
+      const question = json.data?.question;
+
+      if (!question) {
+        throw new AppError(`Unable to load LeetCode problem "${slug}"`, 404);
+      }
+
+      return {
+        questionId: String(question.questionId || ""),
+        questionFrontendId: String(question.questionFrontendId || question.questionId || ""),
+        title: question.title || slug,
+        titleSlug: question.titleSlug || slug,
+        isPaidOnly: Boolean(question.isPaidOnly),
+        difficulty: question.difficulty || "Easy",
+        url: `https://leetcode.com/problems/${question.titleSlug || slug}/`,
+      };
+    } catch (err: unknown) {
+      if (err instanceof AppError) throw err;
+      throw new AppError(`Unable to load LeetCode problem "${slug}"`, 502);
+    }
   }
 
   /**

@@ -192,16 +192,25 @@ export default function DashboardPage() {
     return () => clearInterval(intervalId);
   }, [maybeAutoSync]);
 
-  const handleInitiateConnect = async (username: string) => {
-    const res = await api.leetcode.connect(username, getToken);
-    setProfile(res);
-    return res;
+  const handleStartVerification = async (username: string) => {
+    return await api.leetcode.startVerification(username, getToken);
   };
 
-  const handleVerify = async () => {
-    const verifiedProfile = await api.leetcode.verify(getToken);
+  const handleCheckStatus = async () => {
+    return await api.leetcode.getVerificationStatus(getToken);
+  };
+
+  const handleRegenerateProblem = async () => {
+    return await api.leetcode.regenerateProblem(getToken);
+  };
+
+  const handleCancelVerification = async () => {
+    await api.leetcode.cancelVerification(getToken);
+  };
+
+  const handleVerificationSuccess = (verifiedProfile: LeetCodeProfileResponseDto) => {
     setProfile(verifiedProfile);
-    return verifiedProfile;
+    api.mastery.getScore(getToken).then(setMastery).catch(() => null);
   };
 
   // Manual Sync Now button handler
@@ -293,8 +302,11 @@ export default function DashboardPage() {
       {/* Header Card */}
       {!isFullyConnected || !profile ? (
         <LeetCodeConnectCard
-          onInitiateConnect={handleInitiateConnect}
-          onVerify={handleVerify}
+          onStartVerification={handleStartVerification}
+          onCheckStatus={handleCheckStatus}
+          onRegenerateProblem={handleRegenerateProblem}
+          onCancelVerification={handleCancelVerification}
+          onVerificationSuccess={handleVerificationSuccess}
           initialPendingProfile={profile}
         />
       ) : (

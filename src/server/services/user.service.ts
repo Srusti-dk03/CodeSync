@@ -9,6 +9,7 @@ export interface UserResponseDto {
   name: string;
   email: string;
   profileImage: string;
+  leetcodeUsername?: string;
   createdAt: Date | string;
   updatedAt: Date | string;
 }
@@ -20,6 +21,7 @@ export function formatUserResponse(user: IUserDocument): UserResponseDto {
     name: user.name,
     email: user.email,
     profileImage: user.profileImage || "",
+    leetcodeUsername: user.leetcodeUsername || "",
     createdAt: user.createdAt,
     updatedAt: user.updatedAt,
   };

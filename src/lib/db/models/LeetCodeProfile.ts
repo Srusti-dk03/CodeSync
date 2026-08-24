@@ -1,5 +1,29 @@
 import mongoose, { Schema, Document, Model } from "mongoose";
 
+export interface ILeetCodeVerificationSession {
+  sessionId: string;
+  assignedProblem: {
+    questionId: string;
+    frontendQuestionId: string;
+    title: string;
+    titleSlug: string;
+    difficulty: string;
+    url: string;
+  };
+  startedAt: Date;
+  expiresAt: Date;
+  attemptNumber: number;
+  status: "PENDING" | "VERIFIED" | "EXPIRED" | "FAILED" | "LOCKED";
+  detectedSubmission?: {
+    id?: string;
+    titleSlug: string;
+    timestamp: number;
+    statusDisplay: string;
+    lang: string;
+  };
+  failureReason?: string;
+}
+
 export interface ILeetCodeProfileDocument extends Document {
   clerkUserId: string;
   userId: mongoose.Types.ObjectId;
@@ -41,6 +65,10 @@ export interface ILeetCodeProfileDocument extends Document {
   lastSynced: Date;
   syncStatus: "NOT_CONNECTED" | "PENDING_VERIFICATION" | "CONNECTED" | "SYNCING" | "SYNCED" | "SYNC_FAILED";
   syncError?: string;
+  verificationSession?: ILeetCodeVerificationSession;
+  verificationFailureCount: number;
+  verificationLockedUntil?: Date;
+  lastAssignedProblemSlug?: string;
   createdAt: Date;
   updatedAt: Date;
 }
@@ -140,6 +168,44 @@ const LeetCodeProfileSchema: Schema<ILeetCodeProfileDocument> = new Schema(
       default: "NOT_CONNECTED",
     },
     syncError: {
+      type: String,
+      default: "",
+    },
+    verificationSession: {
+      sessionId: { type: String },
+      assignedProblem: {
+        questionId: { type: String },
+        frontendQuestionId: { type: String },
+        title: { type: String },
+        titleSlug: { type: String },
+        difficulty: { type: String },
+        url: { type: String },
+      },
+      startedAt: { type: Date },
+      expiresAt: { type: Date },
+      attemptNumber: { type: Number, default: 1 },
+      status: {
+        type: String,
+        enum: ["PENDING", "VERIFIED", "EXPIRED", "FAILED", "LOCKED"],
+        default: "PENDING",
+      },
+      detectedSubmission: {
+        id: { type: String },
+        titleSlug: { type: String },
+        timestamp: { type: Number },
+        statusDisplay: { type: String },
+        lang: { type: String },
+      },
+      failureReason: { type: String, default: "" },
+    },
+    verificationFailureCount: {
+      type: Number,
+      default: 0,
+    },
+    verificationLockedUntil: {
+      type: Date,
+    },
+    lastAssignedProblemSlug: {
       type: String,
       default: "",
     },

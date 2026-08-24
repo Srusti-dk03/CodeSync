@@ -1,0 +1,25 @@
+warning: in the working copy of 'src/app/app/page.tsx', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/app/app/profile/page.tsx', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/app/leetcode/verify/[token]/page.tsx', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/components/dashboard/leetcode-connect-card.tsx', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/lib/api/client.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/lib/db/models/LeetCodeProfile.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/server/adapters/leetcode.adapter.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/server/controllers/leetcode.controller.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/server/middleware/rate-limit.middleware.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/server/routes/leetcode.routes.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/server/services/leetcode.service.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/server/services/user.service.ts', LF will be replaced by CRLF the next time Git touches it
+ src/app/app/page.tsx                               |  30 [32m+[m[31m-[m
+ src/app/app/profile/page.tsx                       | 572 [32m++++++++++++++[m[31m----[m
+ src/app/leetcode/verify/[token]/page.tsx           |  46 [32m+[m[31m-[m
+ src/components/dashboard/leetcode-connect-card.tsx | 647 [32m+++++++++++++++++[m[31m----[m
+ src/lib/api/client.ts                              |  51 [32m+[m[31m-[m
+ src/lib/db/models/LeetCodeProfile.ts               |  66 [32m+++[m
+ src/server/adapters/leetcode.adapter.ts            | 153 [32m++++[m[31m-[m
+ src/server/controllers/leetcode.controller.ts      |  76 [32m++[m[31m-[m
+ src/server/middleware/rate-limit.middleware.ts     |   8 [32m+[m
+ src/server/routes/leetcode.routes.ts               |  21 [32m+[m[31m-[m
+ src/server/services/leetcode.service.ts            | 579 [32m+++++++++++++++[m[31m---[m
+ src/server/services/user.service.ts                |   2 [32m+[m
+ 12 files changed, 1861 insertions(+), 390 deletions(-)

@@ -76,3 +76,11 @@ export const syncLimiter = createRateLimiter({
   max: 5,
   message: "LeetCode sync rate limit exceeded. Please wait before syncing again.",
 });
+
+// 4. LeetCode Verification Polling Limiter: Allows ~3-second status checks during active 3-minute verification sessions
+export const verificationLimiter = createRateLimiter({
+  windowMs: 3 * 60 * 1000,
+  max: 120,
+  message: "Verification polling rate limit exceeded. Please slow down your requests.",
+});
+

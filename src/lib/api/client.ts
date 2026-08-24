@@ -1,5 +1,9 @@
 import type { UserResponseDto } from "@/server/services/user.service";
-import type { LeetCodeProfileResponseDto, SyncSummaryDto } from "@/server/services/leetcode.service";
+import type {
+  LeetCodeProfileResponseDto,
+  SyncSummaryDto,
+  VerificationSessionStatusDto,
+} from "@/server/services/leetcode.service";
 import type { TeamDto } from "@/server/services/team.service";
 import type { LeaderboardResponseDto, LeaderboardEntryDto } from "@/server/services/leaderboard.service";
 import type { ChallengeDto } from "@/server/services/challenge.service";
@@ -77,11 +81,48 @@ export const api = {
     },
   },
   leetcode: {
+    startVerification: (
+      username: string,
+      getToken: () => Promise<string | null>
+    ): Promise<VerificationSessionStatusDto> => {
+      return request<VerificationSessionStatusDto>(
+        "/api/leetcode/verification/start",
+        { method: "POST", body: JSON.stringify({ username }) },
+        getToken
+      );
+    },
+    getVerificationStatus: (
+      getToken: () => Promise<string | null>
+    ): Promise<VerificationSessionStatusDto> => {
+      return request<VerificationSessionStatusDto>(
+        "/api/leetcode/verification/status",
+        { method: "GET" },
+        getToken
+      );
+    },
+    cancelVerification: (
+      getToken: () => Promise<string | null>
+    ): Promise<{ success: boolean }> => {
+      return request<{ success: boolean }>(
+        "/api/leetcode/verification/cancel",
+        { method: "POST" },
+        getToken
+      );
+    },
+    regenerateProblem: (
+      getToken: () => Promise<string | null>
+    ): Promise<VerificationSessionStatusDto> => {
+      return request<VerificationSessionStatusDto>(
+        "/api/leetcode/verification/regenerate",
+        { method: "POST" },
+        getToken
+      );
+    },
     connect: (
       username: string,
       getToken: () => Promise<string | null>
-    ): Promise<LeetCodeProfileResponseDto> => {
-      return request<LeetCodeProfileResponseDto>(
+    ): Promise<VerificationSessionStatusDto | LeetCodeProfileResponseDto> => {
+      return request<VerificationSessionStatusDto | LeetCodeProfileResponseDto>(
         "/api/leetcode/connect",
         { method: "POST", body: JSON.stringify({ username }) },
         getToken
@@ -89,8 +130,8 @@ export const api = {
     },
     verify: (
       getToken: () => Promise<string | null>
-    ): Promise<LeetCodeProfileResponseDto> => {
-      return request<LeetCodeProfileResponseDto>(
+    ): Promise<VerificationSessionStatusDto | LeetCodeProfileResponseDto> => {
+      return request<VerificationSessionStatusDto | LeetCodeProfileResponseDto>(
         "/api/leetcode/verify",
         { method: "POST" },
         getToken
