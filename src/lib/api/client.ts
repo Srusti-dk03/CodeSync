@@ -297,7 +297,7 @@ export const api = {
       data: {
         title: string;
         description?: string;
-        type: "STREAK" | "PROBLEM_SOLVING" | "TOPIC" | "DIFFICULTY" | "TEAM";
+        type: "STREAK" | "PROBLEM_SOLVING" | "TOPIC" | "DIFFICULTY" | "TEAM" | "UNDERSTANDING";
         targetMode?: "PROBLEMS" | "DAYS";
         consecutiveDays?: boolean;
         target: number;
@@ -307,6 +307,7 @@ export const api = {
         startDate: string;
         endDate: string;
         points?: number;
+        visibility?: "PERSONAL" | "TEAM" | "PUBLIC" | "PRIVATE";
       },
       getToken: () => Promise<string | null>
     ): Promise<ChallengeDto> => {
@@ -318,9 +319,32 @@ export const api = {
     },
     getAll: (
       status?: string,
-      getToken?: () => Promise<string | null>
+      scopeOrGetToken?: string | (() => Promise<string | null>),
+      teamIdOrGetToken?: string | (() => Promise<string | null>),
+      getTokenParam?: () => Promise<string | null>
     ): Promise<ChallengeDto[]> => {
-      const query = status ? `?status=${status}` : "";
+      let statusVal = status;
+      let scopeVal: string | undefined;
+      let teamIdVal: string | undefined;
+      let getToken: (() => Promise<string | null>) | undefined;
+
+      if (typeof scopeOrGetToken === "function") {
+        getToken = scopeOrGetToken;
+      } else {
+        scopeVal = scopeOrGetToken;
+        if (typeof teamIdOrGetToken === "function") {
+          getToken = teamIdOrGetToken;
+        } else {
+          teamIdVal = teamIdOrGetToken;
+          getToken = getTokenParam;
+        }
+      }
+
+      const params = new URLSearchParams();
+      if (statusVal) params.set("status", statusVal);
+      if (scopeVal) params.set("scope", scopeVal);
+      if (teamIdVal) params.set("teamId", teamIdVal);
+      const query = params.toString() ? `?${params.toString()}` : "";
       return request<ChallengeDto[]>(`/api/challenges${query}`, { method: "GET" }, getToken);
     },
     getById: (
@@ -354,21 +378,23 @@ export const api = {
       data: Partial<{
         title: string;
         description: string;
-        type: "STREAK" | "PROBLEM_SOLVING" | "TOPIC" | "DIFFICULTY" | "TEAM";
+        type: "STREAK" | "PROBLEM_SOLVING" | "TOPIC" | "DIFFICULTY" | "TEAM" | "UNDERSTANDING";
         targetMode: "PROBLEMS" | "DAYS";
         target: number;
         consecutiveDays: boolean;
         topic: string;
         difficulty: "Easy" | "Medium" | "Hard" | "";
+        teamId: string;
         startDate: string;
         endDate: string;
         points: number;
+        visibility: "PERSONAL" | "TEAM" | "PUBLIC" | "PRIVATE";
       }>,
       getToken: () => Promise<string | null>
     ): Promise<ChallengeDto> => {
       return request<ChallengeDto>(
         `/api/challenges/${challengeId}`,
-        { method: "PATCH", body: JSON.stringify(data) },
+        { method: "PUT", body: JSON.stringify(data) },
         getToken
       );
     },

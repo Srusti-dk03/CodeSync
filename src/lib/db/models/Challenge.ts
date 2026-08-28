@@ -13,7 +13,7 @@ export interface IChallengeDocument extends Document {
   endDate: Date;
   points: number;
   status: "UPCOMING" | "ACTIVE" | "COMPLETED" | "EXPIRED";
-  visibility: "PUBLIC" | "PRIVATE" | "TEAM";
+  visibility: "PERSONAL" | "TEAM" | "PUBLIC" | "PRIVATE";
   targetMode?: "PROBLEMS" | "DAYS";
   consecutiveDays?: boolean;
   createdAt: Date;
@@ -77,6 +77,7 @@ const ChallengeSchema: Schema<IChallengeDocument> = new Schema(
       type: Number,
       default: 100,
       min: [10, "Points must be at least 10"],
+      max: [1000, "Points cannot exceed 1000"],
     },
     status: {
       type: String,
@@ -85,8 +86,9 @@ const ChallengeSchema: Schema<IChallengeDocument> = new Schema(
     },
     visibility: {
       type: String,
-      enum: ["PUBLIC", "PRIVATE", "TEAM"],
+      enum: ["PERSONAL", "TEAM", "PUBLIC", "PRIVATE"],
       default: "PUBLIC",
+      index: true,
     },
     targetMode: {
       type: String,
@@ -100,6 +102,9 @@ const ChallengeSchema: Schema<IChallengeDocument> = new Schema(
     timestamps: true,
   }
 );
+
+// Compound index for efficient discovery and status querying
+ChallengeSchema.index({ visibility: 1, status: 1, startDate: -1 });
 
 const Challenge: Model<IChallengeDocument> =
   mongoose.models.Challenge ||

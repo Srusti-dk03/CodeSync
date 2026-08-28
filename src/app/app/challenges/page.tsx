@@ -1,13 +1,27 @@
 "use client";
 
-import { useState, useEffect, useCallback } from "react";
+import { useState, useEffect, useCallback, useMemo } from "react";
 import Link from "next/link";
 import { useAuth, useUser } from "@/context/auth-context";
 import { Card, CardHeader, CardTitle, CardDescription, CardContent, CardFooter } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
+import { Input } from "@/components/ui/input";
 import { Skeleton } from "@/components/ui/skeleton";
-import { Trophy, Plus, ArrowRight, Target, Calendar, CheckCircle2, Users, Pencil, Trash2 } from "lucide-react";
+import {
+  Trophy,
+  Plus,
+  ArrowRight,
+  Calendar,
+  CheckCircle2,
+  Users,
+  Pencil,
+  Trash2,
+  User,
+  Globe,
+  Search,
+  RefreshCw,
+} from "lucide-react";
 import { CreateChallengeDialog } from "@/components/challenges/create-challenge-dialog";
 import { api, ApiError } from "@/lib/api/client";
 import { ChallengeDto } from "@/server/services/challenge.service";
@@ -16,7 +30,10 @@ export default function ChallengesPage() {
   const { getToken } = useAuth();
   const { user } = useUser();
   const [challenges, setChallenges] = useState<ChallengeDto[]>([]);
+  const [scopeFilter, setScopeFilter] = useState<"my" | "community">("my");
   const [statusFilter, setStatusFilter] = useState<string>("ALL");
+  const [searchQuery, setSearchQuery] = useState("");
+  const [difficultyFilter, setDifficultyFilter] = useState<string>("ALL");
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [createOpen, setCreateOpen] = useState(false);
@@ -26,8 +43,8 @@ export default function ChallengesPage() {
     try {
       setLoading(true);
       setError(null);
-      const filter = statusFilter === "ALL" ? undefined : statusFilter;
-      const data = await api.challenges.getAll(filter, getToken);
+      const statusParam = statusFilter === "ALL" ? undefined : statusFilter;
+      const data = await api.challenges.getAll(statusParam, scopeFilter, undefined, getToken);
       setChallenges(data);
     } catch (err: unknown) {
       const message =
@@ -36,7 +53,7 @@ export default function ChallengesPage() {
     } finally {
       setLoading(false);
     }
-  }, [statusFilter, getToken]);
+  }, [scopeFilter, statusFilter, getToken]);
 
   useEffect(() => {
     loadChallenges();
@@ -73,11 +90,28 @@ export default function ChallengesPage() {
   };
 
   const statusOptions = [
-    { key: "ALL", label: "All Challenges" },
+    { key: "ALL", label: "All" },
     { key: "ACTIVE", label: "Active" },
     { key: "UPCOMING", label: "Upcoming" },
     { key: "COMPLETED", label: "Completed" },
   ];
+
+  // In-memory filtered challenges based on search and difficulty
+  const filteredChallenges = useMemo(() => {
+    return challenges.filter((c) => {
+      if (searchQuery.trim()) {
+        const q = searchQuery.toLowerCase();
+        const matchesTitle = c.title.toLowerCase().includes(q);
+        const matchesDesc = c.description?.toLowerCase().includes(q);
+        const matchesTopic = c.topic?.toLowerCase().includes(q);
+        if (!matchesTitle && !matchesDesc && !matchesTopic) return false;
+      }
+      if (difficultyFilter !== "ALL") {
+        if (c.difficulty !== difficultyFilter) return false;
+      }
+      return true;
+    });
+  }, [challenges, searchQuery, difficultyFilter]);
 
   return (
     <div className="space-y-6 max-w-5xl">
@@ -89,7 +123,7 @@ export default function ChallengesPage() {
             Coding Challenges
           </h1>
           <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-            Structured practice goals to build consistency and track problem-solving milestones.
+            Personal goals, team sprints, and community challenges to build consistency.
           </p>
         </div>
 
@@ -106,21 +140,75 @@ export default function ChallengesPage() {
         </Button>
       </div>
 
-      {/* Filter Tabs */}
-      <div className="flex flex-wrap gap-1 bg-slate-100 dark:bg-slate-800 p-1 rounded-lg max-w-md">
-        {statusOptions.map((opt) => (
-          <button
-            key={opt.key}
-            onClick={() => setStatusFilter(opt.key)}
-            className={`px-3 py-1 text-xs font-medium rounded-md transition-colors cursor-pointer ${
-              statusFilter === opt.key
-                ? "bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 shadow-2xs font-semibold"
-                : "text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100"
-            }`}
+      {/* Primary Scope Tabs: My Challenges vs Community Challenges */}
+      <div className="flex items-center gap-2 border-b border-slate-200 dark:border-slate-800 pb-2">
+        <button
+          onClick={() => setScopeFilter("my")}
+          className={`flex items-center gap-2 px-3 py-1.5 text-xs font-semibold rounded-lg transition-colors cursor-pointer ${
+            scopeFilter === "my"
+              ? "bg-blue-600 text-white shadow-xs"
+              : "text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100 hover:bg-slate-100 dark:hover:bg-slate-800"
+          }`}
+        >
+          <User className="h-3.5 w-3.5" />
+          <span>My Challenges</span>
+        </button>
+
+        <button
+          onClick={() => setScopeFilter("community")}
+          className={`flex items-center gap-2 px-3 py-1.5 text-xs font-semibold rounded-lg transition-colors cursor-pointer ${
+            scopeFilter === "community"
+              ? "bg-blue-600 text-white shadow-xs"
+              : "text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100 hover:bg-slate-100 dark:hover:bg-slate-800"
+          }`}
+        >
+          <Globe className="h-3.5 w-3.5" />
+          <span>Community Challenges</span>
+        </button>
+      </div>
+
+      {/* Secondary Controls: Search, Difficulty, and Status */}
+      <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-3">
+        {/* Status Filter Tabs */}
+        <div className="flex flex-wrap gap-1 bg-slate-100 dark:bg-slate-800 p-1 rounded-lg">
+          {statusOptions.map((opt) => (
+            <button
+              key={opt.key}
+              onClick={() => setStatusFilter(opt.key)}
+              className={`px-3 py-1 text-xs font-medium rounded-md transition-colors cursor-pointer ${
+                statusFilter === opt.key
+                  ? "bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 shadow-2xs font-semibold"
+                  : "text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100"
+              }`}
+            >
+              {opt.label}
+            </button>
+          ))}
+        </div>
+
+        {/* Search & Difficulty Filter */}
+        <div className="flex items-center gap-2">
+          <div className="relative w-full sm:w-48">
+            <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-slate-400" />
+            <Input
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              placeholder="Search challenges..."
+              className="h-8 pl-8 text-xs bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800"
+            />
+          </div>
+
+          <select
+            value={difficultyFilter}
+            onChange={(e) => setDifficultyFilter(e.target.value)}
+            className="h-8 rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-300 px-2.5 text-xs focus:outline-none focus:ring-1 focus:ring-blue-500"
           >
-            {opt.label}
-          </button>
-        ))}
+            <option value="ALL">All Difficulties</option>
+            <option value="Easy">Easy</option>
+            <option value="Medium">Medium</option>
+            <option value="Hard">Hard</option>
+          </select>
+        </div>
       </div>
 
       {loading ? (
@@ -129,34 +217,48 @@ export default function ChallengesPage() {
           <Skeleton className="h-48 w-full rounded-xl" />
         </div>
       ) : error ? (
-        <div className="p-6 text-center text-xs text-red-600 dark:text-red-400 bg-red-50 dark:bg-red-950/40 border border-red-200 dark:border-red-800/60 rounded-xl">
-          {error}
+        <div className="p-6 text-center text-xs text-red-600 dark:text-red-400 bg-red-50 dark:bg-red-950/40 border border-red-200 dark:border-red-800/60 rounded-xl space-y-2">
+          <p>{error}</p>
+          <Button size="sm" variant="outline" onClick={loadChallenges} className="text-xs gap-1.5 h-7">
+            <RefreshCw className="h-3 w-3" />
+            Try Again
+          </Button>
         </div>
-      ) : !challenges.length ? (
+      ) : !filteredChallenges.length ? (
         <Card className="border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-center p-8 sm:p-12">
           <div className="mx-auto flex h-11 w-11 items-center justify-center rounded-xl bg-amber-50 dark:bg-amber-950/40 text-amber-600 dark:text-amber-400 border border-amber-200 dark:border-amber-900/50 mb-3">
             <Trophy className="h-5 w-5" />
           </div>
           <CardTitle className="text-base font-bold text-slate-900 dark:text-slate-100">
-            No Active Challenges Right Now
+            {searchQuery || difficultyFilter !== "ALL"
+              ? "No Matching Challenges Found"
+              : scopeFilter === "my"
+              ? "No Personal or Team Challenges Yet"
+              : "No Public Community Challenges Yet"}
           </CardTitle>
           <CardDescription className="text-xs text-slate-500 dark:text-slate-400 mt-1 max-w-sm mx-auto mb-5">
-            Create a structured coding challenge for yourself or your team to stay accountable!
+            {searchQuery || difficultyFilter !== "ALL"
+              ? "Try adjusting your search terms or filters."
+              : scopeFilter === "my"
+              ? "Create a structured personal challenge or sprint with your team to stay accountable!"
+              : "Be the first to create a public challenge for the entire CodeSync community to join!"}
           </CardDescription>
-          <Button
-            size="sm"
-            onClick={() => {
-              setEditingChallenge(null);
-              setCreateOpen(true);
-            }}
-            className="text-xs"
-          >
-            Create First Challenge
-          </Button>
+          {!(searchQuery || difficultyFilter !== "ALL") && (
+            <Button
+              size="sm"
+              onClick={() => {
+                setEditingChallenge(null);
+                setCreateOpen(true);
+              }}
+              className="text-xs"
+            >
+              {scopeFilter === "my" ? "Create First Challenge" : "Create Public Challenge"}
+            </Button>
+          )}
         </Card>
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
-          {challenges.map((c) => {
+          {filteredChallenges.map((c) => {
             const userP = c.userParticipant;
             const pct = userP ? Math.min(100, Math.round((userP.progress / c.target) * 100)) : 0;
             const endDateStr = new Date(c.endDate).toLocaleDateString();
@@ -170,6 +272,24 @@ export default function ChallengesPage() {
                 <CardHeader className="p-5 pb-3">
                   <div className="flex items-start justify-between gap-2 mb-2">
                     <div className="flex items-center gap-1.5 flex-wrap">
+                      {/* Audience Badge */}
+                      {c.visibility === "PERSONAL" || c.visibility === "PRIVATE" ? (
+                        <Badge variant="outline" className="text-[10px] gap-1 text-slate-600 dark:text-slate-400 border-slate-300 dark:border-slate-700">
+                          <User className="h-3 w-3" />
+                          Personal
+                        </Badge>
+                      ) : c.visibility === "TEAM" ? (
+                        <Badge variant="outline" className="text-[10px] gap-1 text-purple-700 dark:text-purple-400 border-purple-200 dark:border-purple-800 bg-purple-50 dark:bg-purple-950/40">
+                          <Users className="h-3 w-3" />
+                          Team{c.teamName ? `: ${c.teamName}` : ""}
+                        </Badge>
+                      ) : (
+                        <Badge variant="outline" className="text-[10px] gap-1 text-blue-700 dark:text-blue-400 border-blue-200 dark:border-blue-800 bg-blue-50 dark:bg-blue-950/40">
+                          <Globe className="h-3 w-3" />
+                          Public
+                        </Badge>
+                      )}
+
                       <Badge variant="outline" className="text-[10px] uppercase tracking-wider font-mono">
                         {c.type.replace("_", " ")}
                       </Badge>
@@ -246,7 +366,7 @@ export default function ChallengesPage() {
                   <div className="flex items-center justify-between text-xs text-slate-400 pt-1">
                     <span className="flex items-center gap-1 text-slate-500 dark:text-slate-400 text-[11px]">
                       <Users className="h-3.5 w-3.5 text-slate-400" />
-                      {c.participantCount} participants
+                      {c.participantCount} {c.participantCount === 1 ? "participant" : "participants"}
                     </span>
                     <span className="flex items-center gap-1 font-mono text-[11px] text-slate-500 dark:text-slate-400">
                       <Calendar className="h-3.5 w-3.5 text-slate-400" />
@@ -277,6 +397,7 @@ export default function ChallengesPage() {
         }}
         onSuccess={handleChallengeSaved}
         initialChallenge={editingChallenge}
+        defaultAudience={scopeFilter === "community" ? "PUBLIC" : "PERSONAL"}
       />
     </div>
   );

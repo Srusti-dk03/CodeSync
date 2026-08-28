@@ -37,7 +37,7 @@ export default function DiscoverPage() {
     try {
       setChallengesLoading(true);
       setChallengesError(null);
-      const data = await api.challenges.getAll(undefined, getToken);
+      const data = await api.challenges.getAll(undefined, "community", undefined, getToken);
       setChallenges(data || []);
     } catch (err: unknown) {
       setChallengesError(

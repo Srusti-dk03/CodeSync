@@ -20,10 +20,15 @@ import {
   CheckCircle2,
   AlertCircle,
   ArrowLeft,
+  Trophy,
+  Plus,
+  ArrowRight,
 } from "lucide-react";
 import { TeamLeaderboard } from "@/components/teams/team-leaderboard";
 import { api, ApiError } from "@/lib/api/client";
 import { TeamDto } from "@/server/services/team.service";
+import { ChallengeDto } from "@/server/services/challenge.service";
+import { CreateChallengeDialog } from "@/components/challenges/create-challenge-dialog";
 
 export default function TeamDashboardPage({
   params,
@@ -36,12 +41,14 @@ export default function TeamDashboardPage({
   const router = useRouter();
 
   const [team, setTeam] = useState<TeamDto | null>(null);
+  const [challenges, setChallenges] = useState<ChallengeDto[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
   const [copied, setCopied] = useState(false);
   const [regenerating, setRegenerating] = useState(false);
   const [actionMessage, setActionMessage] = useState<string | null>(null);
+  const [createChallengeOpen, setCreateChallengeOpen] = useState(false);
 
   const loadTeam = useCallback(async () => {
     try {
@@ -62,9 +69,19 @@ export default function TeamDashboardPage({
     }
   }, [teamId, getToken]);
 
+  const loadTeamChallenges = useCallback(async () => {
+    try {
+      const list = await api.challenges.getAll(undefined, undefined, teamId, getToken);
+      setChallenges(list);
+    } catch {
+      // team challenges fetch is secondary
+    }
+  }, [teamId, getToken]);
+
   useEffect(() => {
     loadTeam();
-  }, [loadTeam]);
+    loadTeamChallenges();
+  }, [loadTeam, loadTeamChallenges]);
 
   const handleCopyInviteCode = () => {
     if (!team || !team.inviteCode) return;
@@ -339,6 +356,107 @@ export default function TeamDashboardPage({
         </Card>
       </div>
 
+      {/* Team Challenges Section */}
+      <Card className="border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 overflow-hidden">
+        <CardHeader className="p-4 sm:p-5 pb-3 flex flex-row items-center justify-between">
+          <div>
+            <CardTitle className="text-xs font-semibold text-slate-900 dark:text-slate-100 flex items-center gap-2">
+              <Trophy className="h-3.5 w-3.5 text-amber-600 dark:text-amber-400" />
+              Team Challenges ({challenges.length})
+            </CardTitle>
+            <CardDescription className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">
+              Coding challenges created specifically for members of {team.name}.
+            </CardDescription>
+          </div>
+
+          {isMember && (
+            <Button
+              size="sm"
+              variant="outline"
+              onClick={() => setCreateChallengeOpen(true)}
+              className="gap-1.5 text-xs h-7.5"
+            >
+              <Plus className="h-3.5 w-3.5" />
+              New Team Challenge
+            </Button>
+          )}
+        </CardHeader>
+
+        <CardContent className="p-4 sm:p-5 pt-0">
+          {challenges.length === 0 ? (
+            <div className="p-6 text-center text-xs text-slate-500 dark:text-slate-400 bg-slate-50 dark:bg-slate-800/40 rounded-lg border border-slate-100 dark:border-slate-800 space-y-2">
+              <p>No active team challenges for this team yet.</p>
+              {isMember && (
+                <Button
+                  size="sm"
+                  onClick={() => setCreateChallengeOpen(true)}
+                  className="text-xs h-7"
+                >
+                  Create Team Challenge
+                </Button>
+              )}
+            </div>
+          ) : (
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5">
+              {challenges.map((c) => {
+                const userP = c.userParticipant;
+                const pct = userP ? Math.min(100, Math.round((userP.progress / c.target) * 100)) : 0;
+                return (
+                  <div
+                    key={c.id}
+                    className="p-3.5 rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-800/30 flex flex-col justify-between gap-3"
+                  >
+                    <div>
+                      <div className="flex items-center justify-between gap-2 mb-1.5">
+                        <Badge variant="outline" className="text-[9px] uppercase font-mono">
+                          {c.type.replace("_", " ")}
+                        </Badge>
+                        <Badge variant={c.status === "ACTIVE" ? "default" : "secondary"} className="text-[9px]">
+                          {c.status}
+                        </Badge>
+                      </div>
+                      <h4 className="text-xs font-bold text-slate-900 dark:text-slate-100">
+                        {c.title}
+                      </h4>
+                      <p className="text-[11px] text-slate-600 dark:text-slate-400 line-clamp-2 mt-0.5">
+                        {c.description || `Target: Solve ${c.target} problems.`}
+                      </p>
+                    </div>
+
+                    {userP && (
+                      <div className="space-y-1">
+                        <div className="flex justify-between text-[11px] font-medium">
+                          <span className="text-slate-600 dark:text-slate-400">Your Progress</span>
+                          <span className="text-slate-900 dark:text-slate-100 font-bold">
+                            {userP.progress} / {c.target} ({pct}%)
+                          </span>
+                        </div>
+                        <div className="h-1.5 w-full bg-slate-200 dark:bg-slate-700 rounded-full overflow-hidden">
+                          <div
+                            className="h-full bg-amber-500 rounded-full"
+                            style={{ width: `${pct}%` }}
+                          />
+                        </div>
+                      </div>
+                    )}
+
+                    <div className="flex items-center justify-between pt-1 border-t border-slate-200 dark:border-slate-800 text-[11px] text-slate-500">
+                      <span>{c.participantCount} participants</span>
+                      <Button asChild variant="ghost" size="sm" className="h-6 text-[11px] gap-1 p-0 px-1 text-blue-600 hover:text-blue-700">
+                        <Link href={`/app/challenges/${c.id}`}>
+                          <span>View</span>
+                          <ArrowRight className="h-3 w-3" />
+                        </Link>
+                      </Button>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          )}
+        </CardContent>
+      </Card>
+
       {/* Team Leaderboard Section */}
       <TeamLeaderboard teamId={team.id} />
 
@@ -408,6 +526,17 @@ export default function TeamDashboardPage({
           </div>
         </CardContent>
       </Card>
+
+      {/* Create Team Challenge Dialog */}
+      <CreateChallengeDialog
+        open={createChallengeOpen}
+        onOpenChange={setCreateChallengeOpen}
+        onSuccess={(newChallenge) => {
+          setChallenges((prev) => [newChallenge, ...prev]);
+        }}
+        defaultAudience="TEAM"
+        defaultTeamId={team.id}
+      />
     </div>
   );
 }

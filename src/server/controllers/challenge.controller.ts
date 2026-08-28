@@ -30,7 +30,9 @@ export class ChallengeController {
       if (!clerkUserId) return next(new AppError("Unauthorized", 401));
 
       const status = req.query.status ? String(req.query.status) : undefined;
-      const challenges = await challengeService.getChallenges(clerkUserId, status);
+      const scope = req.query.scope ? String(req.query.scope) : undefined;
+      const teamId = req.query.teamId ? String(req.query.teamId) : undefined;
+      const challenges = await challengeService.getChallenges(clerkUserId, status, scope, teamId);
       return res.status(200).json(challenges);
     } catch (error) {
       return next(error);

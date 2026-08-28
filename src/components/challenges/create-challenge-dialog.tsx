@@ -1,19 +1,23 @@
 "use client";
 
 import { useState, useEffect } from "react";
+import Link from "next/link";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Trophy, Loader2, AlertCircle } from "lucide-react";
+import { Trophy, Loader2, AlertCircle, User, Users, Globe, Info } from "lucide-react";
 import { api, ApiError } from "@/lib/api/client";
 import { useAuth } from "@/context/auth-context";
 import { ChallengeDto } from "@/server/services/challenge.service";
+import { TeamDto } from "@/server/services/team.service";
 
 interface CreateChallengeDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   onSuccess: (challenge: ChallengeDto) => void;
   initialChallenge?: ChallengeDto | null;
+  defaultAudience?: "PERSONAL" | "TEAM" | "PUBLIC";
+  defaultTeamId?: string;
 }
 
 export function CreateChallengeDialog({
@@ -21,10 +25,19 @@ export function CreateChallengeDialog({
   onOpenChange,
   onSuccess,
   initialChallenge,
+  defaultAudience = "PERSONAL",
+  defaultTeamId,
 }: CreateChallengeDialogProps) {
   const { getToken } = useAuth();
   const isEditing = !!initialChallenge;
 
+  // Audience State
+  const [visibility, setVisibility] = useState<"PERSONAL" | "TEAM" | "PUBLIC">("PERSONAL");
+  const [teamId, setTeamId] = useState<string>("");
+  const [userTeams, setUserTeams] = useState<TeamDto[]>([]);
+  const [loadingTeams, setLoadingTeams] = useState(false);
+
+  // Form Fields
   const [title, setTitle] = useState("");
   const [description, setDescription] = useState("");
   const [type, setType] = useState<"PROBLEM_SOLVING" | "DIFFICULTY" | "TOPIC" | "STREAK">(
@@ -48,6 +61,27 @@ export function CreateChallengeDialog({
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
+  // Load user teams when dialog opens or when TEAM is selected
+  useEffect(() => {
+    if (open) {
+      const fetchTeams = async () => {
+        try {
+          setLoadingTeams(true);
+          const teams = await api.teams.getUserTeams(getToken);
+          setUserTeams(teams);
+          if (!teamId && teams.length > 0) {
+            setTeamId(defaultTeamId || teams[0].id);
+          }
+        } catch {
+          // ignore error fetching teams
+        } finally {
+          setLoadingTeams(false);
+        }
+      };
+      fetchTeams();
+    }
+  }, [open, getToken, teamId, defaultTeamId]);
+
   useEffect(() => {
     if (initialChallenge) {
       setTitle(initialChallenge.title || "");
@@ -62,6 +96,16 @@ export function CreateChallengeDialog({
       setTopic(initialChallenge.topic || "");
       setDifficulty((initialChallenge.difficulty as "Easy" | "Medium" | "Hard" | "") || "");
       setPoints(String(initialChallenge.points || 100));
+
+      const vis = initialChallenge.visibility;
+      if (vis === "TEAM" || initialChallenge.teamId) {
+        setVisibility("TEAM");
+        setTeamId(initialChallenge.teamId || "");
+      } else if (vis === "PUBLIC") {
+        setVisibility("PUBLIC");
+      } else {
+        setVisibility("PERSONAL");
+      }
 
       if (initialChallenge.startDate) {
         setStartDate(new Date(initialChallenge.startDate).toISOString().split("T")[0]);
@@ -79,15 +123,22 @@ export function CreateChallengeDialog({
       setTopic("");
       setDifficulty("");
       setPoints("100");
+      setVisibility(defaultAudience);
+      if (defaultTeamId) setTeamId(defaultTeamId);
       setStartDate(todayStr);
       setEndDate(nextWeekStr);
     }
-  }, [initialChallenge, open, todayStr, nextWeekStr]);
+  }, [initialChallenge, open, defaultAudience, defaultTeamId, todayStr, nextWeekStr]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!title.trim()) {
       setError("Challenge title is required");
+      return;
+    }
+
+    if (visibility === "TEAM" && !teamId) {
+      setError("Please select a team for this team challenge");
       return;
     }
 
@@ -107,6 +158,8 @@ export function CreateChallengeDialog({
         startDate,
         endDate,
         points: parseInt(points, 10) || 100,
+        visibility,
+        teamId: visibility === "TEAM" ? teamId : undefined,
       };
 
       const result = isEditing && initialChallenge
@@ -132,19 +185,121 @@ export function CreateChallengeDialog({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent onClose={() => onOpenChange(false)} className="max-w-lg">
+      <DialogContent onClose={() => onOpenChange(false)} className="max-w-lg max-h-[90vh] overflow-y-auto">
         <DialogHeader>
           <div className="flex items-center gap-2.5">
             <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-blue-600 text-white shadow-xs">
               <Trophy className="h-4 w-4" />
             </div>
-            <DialogTitle className="text-base font-bold text-slate-900">
+            <DialogTitle className="text-base font-bold text-slate-900 dark:text-slate-100">
               {isEditing ? "Edit Coding Challenge" : "Create Coding Challenge"}
             </DialogTitle>
           </div>
         </DialogHeader>
 
-        <form onSubmit={handleSubmit} className="space-y-3.5 pt-1">
+        <form onSubmit={handleSubmit} className="space-y-4 pt-1">
+          {/* Audience Selector */}
+          <div className="space-y-2">
+            <label className="text-xs font-semibold text-slate-900 dark:text-slate-100">
+              Who is this challenge for? *
+            </label>
+            <div className="grid grid-cols-3 gap-2">
+              <button
+                type="button"
+                onClick={() => setVisibility("PERSONAL")}
+                className={`p-3 rounded-lg border text-left flex flex-col items-center justify-center gap-1.5 transition-colors cursor-pointer ${
+                  visibility === "PERSONAL"
+                    ? "border-blue-600 bg-blue-50/70 dark:bg-blue-950/40 text-blue-700 dark:text-blue-300 font-semibold"
+                    : "border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-400 hover:border-slate-300 dark:hover:border-slate-700"
+                }`}
+              >
+                <User className="h-4 w-4" />
+                <span className="text-xs">Personal</span>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => setVisibility("TEAM")}
+                className={`p-3 rounded-lg border text-left flex flex-col items-center justify-center gap-1.5 transition-colors cursor-pointer ${
+                  visibility === "TEAM"
+                    ? "border-blue-600 bg-blue-50/70 dark:bg-blue-950/40 text-blue-700 dark:text-blue-300 font-semibold"
+                    : "border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-400 hover:border-slate-300 dark:hover:border-slate-700"
+                }`}
+              >
+                <Users className="h-4 w-4" />
+                <span className="text-xs">Team</span>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => setVisibility("PUBLIC")}
+                className={`p-3 rounded-lg border text-left flex flex-col items-center justify-center gap-1.5 transition-colors cursor-pointer ${
+                  visibility === "PUBLIC"
+                    ? "border-blue-600 bg-blue-50/70 dark:bg-blue-950/40 text-blue-700 dark:text-blue-300 font-semibold"
+                    : "border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-400 hover:border-slate-300 dark:hover:border-slate-700"
+                }`}
+              >
+                <Globe className="h-4 w-4" />
+                <span className="text-xs">Public</span>
+              </button>
+            </div>
+
+            {/* Audience Explanatory Banner */}
+            <div className="rounded-lg bg-slate-50 dark:bg-slate-800/60 p-2.5 text-xs text-slate-600 dark:text-slate-400 border border-slate-200 dark:border-slate-800 flex items-start gap-2">
+              <Info className="h-4 w-4 text-blue-600 dark:text-blue-400 shrink-0 mt-0.5" />
+              <div>
+                {visibility === "PERSONAL" && (
+                  <span>Only you can participate in this challenge. It will appear in your <strong>My Challenges</strong> tab.</span>
+                )}
+                {visibility === "TEAM" && (
+                  <span>Only members of the selected team can participate in this challenge.</span>
+                )}
+                {visibility === "PUBLIC" && (
+                  <span>This challenge will be visible to the CodeSync community on <strong>Discover</strong> and anyone can join.</span>
+                )}
+              </div>
+            </div>
+
+            {/* Team Dropdown when TEAM is selected */}
+            {visibility === "TEAM" && (
+              <div className="space-y-1.5 pt-1">
+                <label className="text-xs font-medium text-slate-700 dark:text-slate-300">
+                  Select Team *
+                </label>
+                {loadingTeams ? (
+                  <div className="flex items-center gap-2 text-xs text-slate-500 py-1.5">
+                    <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                    <span>Loading your teams...</span>
+                  </div>
+                ) : userTeams.length === 0 ? (
+                  <div className="rounded-lg border border-amber-200 dark:border-amber-900/60 bg-amber-50 dark:bg-amber-950/40 p-3 text-xs text-amber-800 dark:text-amber-300 space-y-2">
+                    <p>You need to belong to a team to create a team challenge.</p>
+                    <Button asChild size="sm" variant="outline" className="text-xs h-7">
+                      <Link href="/app/teams" onClick={() => onOpenChange(false)}>
+                        Go to Teams
+                      </Link>
+                    </Button>
+                  </div>
+                ) : (
+                  <select
+                    value={teamId}
+                    onChange={(e) => setTeamId(e.target.value)}
+                    disabled={loading}
+                    className="w-full h-9 rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 px-3 text-xs focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500"
+                  >
+                    <option value="">-- Choose one of your teams --</option>
+                    {userTeams.map((t) => (
+                      <option key={t.id} value={t.id}>
+                        {t.name} ({t.memberCount} members)
+                      </option>
+                    ))}
+                  </select>
+                )}
+              </div>
+            )}
+          </div>
+
+          {/* Title */}
           <div className="space-y-1">
             <label className="text-xs font-medium text-slate-700 dark:text-slate-300">
               Challenge Title *
@@ -155,10 +310,11 @@ export function CreateChallengeDialog({
               placeholder="e.g. 7-Day DSA Sprint"
               disabled={loading}
               maxLength={100}
-              className="h-9"
+              className="h-9 text-xs"
             />
           </div>
 
+          {/* Description */}
           <div className="space-y-1">
             <label className="text-xs font-medium text-slate-700 dark:text-slate-300">
               Description (Optional)
@@ -169,10 +325,11 @@ export function CreateChallengeDialog({
               placeholder="e.g. Solve problems consistently this week."
               disabled={loading}
               maxLength={500}
-              className="h-9"
+              className="h-9 text-xs"
             />
           </div>
 
+          {/* Rule Engine Type & Metric Mode */}
           <div className="grid grid-cols-2 gap-3">
             <div className="space-y-1">
               <label className="text-xs font-medium text-slate-700 dark:text-slate-300">
@@ -216,6 +373,7 @@ export function CreateChallengeDialog({
             </div>
           </div>
 
+          {/* Target Count & Consecutive Days */}
           <div className="grid grid-cols-2 gap-3">
             <div className="space-y-1">
               <label className="text-xs font-medium text-slate-700 dark:text-slate-300">
@@ -227,7 +385,7 @@ export function CreateChallengeDialog({
                 onChange={(e) => setTarget(e.target.value)}
                 min={1}
                 disabled={loading}
-                className="h-9"
+                className="h-9 text-xs"
               />
             </div>
 
@@ -247,6 +405,7 @@ export function CreateChallengeDialog({
             )}
           </div>
 
+          {/* Difficulty & Topic Filter */}
           <div className="grid grid-cols-2 gap-3">
             <div className="space-y-1">
               <label className="text-xs font-medium text-slate-700 dark:text-slate-300">
@@ -274,11 +433,12 @@ export function CreateChallengeDialog({
                 onChange={(e) => setTopic(e.target.value)}
                 placeholder="e.g. Array, Dynamic Programming"
                 disabled={loading}
-                className="h-9"
+                className="h-9 text-xs"
               />
             </div>
           </div>
 
+          {/* Timeframe & Points */}
           <div className="grid grid-cols-3 gap-3">
             <div className="space-y-1">
               <label className="text-xs font-medium text-slate-700 dark:text-slate-300">
@@ -289,7 +449,7 @@ export function CreateChallengeDialog({
                 value={startDate}
                 onChange={(e) => setStartDate(e.target.value)}
                 disabled={loading}
-                className="h-9"
+                className="h-9 text-xs"
               />
             </div>
 
@@ -302,7 +462,7 @@ export function CreateChallengeDialog({
                 value={endDate}
                 onChange={(e) => setEndDate(e.target.value)}
                 disabled={loading}
-                className="h-9"
+                className="h-9 text-xs"
               />
             </div>
 
@@ -315,8 +475,9 @@ export function CreateChallengeDialog({
                 value={points}
                 onChange={(e) => setPoints(e.target.value)}
                 min={10}
+                max={1000}
                 disabled={loading}
-                className="h-9"
+                className="h-9 text-xs"
               />
             </div>
           </div>
@@ -339,7 +500,12 @@ export function CreateChallengeDialog({
             >
               Cancel
             </Button>
-            <Button type="submit" size="sm" disabled={loading || !title.trim()} className="gap-2 text-xs">
+            <Button
+              type="submit"
+              size="sm"
+              disabled={loading || !title.trim() || (visibility === "TEAM" && !teamId)}
+              className="gap-2 text-xs"
+            >
               {loading && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
               {loading ? (isEditing ? "Saving..." : "Creating...") : isEditing ? "Save Changes" : "Create Challenge"}
             </Button>

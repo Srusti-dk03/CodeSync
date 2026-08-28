@@ -21,6 +21,8 @@ import {
   Target,
   Pencil,
   Trash2,
+  User,
+  Globe,
 } from "lucide-react";
 import { api, ApiError } from "@/lib/api/client";
 import { ChallengeDto } from "@/server/services/challenge.service";
@@ -130,7 +132,7 @@ export default function ChallengeDetailPage({
         </Button>
         <Card className="border-red-200 dark:border-red-900/60 bg-red-50/40 dark:bg-red-950/20 p-8 text-center space-y-3">
           <AlertCircle className="h-7 w-7 text-red-600 dark:text-red-400 mx-auto" />
-          <CardTitle className="text-base font-bold text-slate-900 dark:text-slate-100">Challenge Not Found</CardTitle>
+          <CardTitle className="text-base font-bold text-slate-900 dark:text-slate-100">Challenge Access Restricted</CardTitle>
           <CardDescription className="text-xs text-slate-600 dark:text-slate-400">
             {error || "The requested challenge does not exist or access is restricted."}
           </CardDescription>
@@ -143,6 +145,8 @@ export default function ChallengeDetailPage({
   const pct = userP ? Math.min(100, Math.round((userP.progress / challenge.target) * 100)) : 0;
   const startDateStr = new Date(challenge.startDate).toLocaleDateString();
   const endDateStr = new Date(challenge.endDate).toLocaleDateString();
+  const isPersonal = challenge.visibility === "PERSONAL" || challenge.visibility === "PRIVATE";
+  const isTeam = challenge.visibility === "TEAM";
 
   return (
     <div className="space-y-6 max-w-5xl">
@@ -162,6 +166,24 @@ export default function ChallengeDetailPage({
           <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
             <div className="space-y-1.5">
               <div className="flex items-center gap-2 flex-wrap">
+                {/* Audience Badge */}
+                {isPersonal ? (
+                  <Badge variant="outline" className="text-[10px] gap-1 text-slate-600 dark:text-slate-400 border-slate-300 dark:border-slate-700">
+                    <User className="h-3 w-3" />
+                    Personal Challenge
+                  </Badge>
+                ) : isTeam ? (
+                  <Badge variant="outline" className="text-[10px] gap-1 text-purple-700 dark:text-purple-400 border-purple-200 dark:border-purple-800 bg-purple-50 dark:bg-purple-950/40">
+                    <Users className="h-3 w-3" />
+                    Team Challenge{challenge.teamName ? `: ${challenge.teamName}` : ""}
+                  </Badge>
+                ) : (
+                  <Badge variant="outline" className="text-[10px] gap-1 text-blue-700 dark:text-blue-400 border-blue-200 dark:border-blue-800 bg-blue-50 dark:bg-blue-950/40">
+                    <Globe className="h-3 w-3" />
+                    Public Challenge
+                  </Badge>
+                )}
+
                 <Badge variant="outline" className="text-[10px] uppercase font-mono">
                   {challenge.type.replace("_", " ")}
                 </Badge>
@@ -179,6 +201,21 @@ export default function ChallengeDetailPage({
               <p className="text-xs text-slate-600 dark:text-slate-400 max-w-xl leading-relaxed">
                 {challenge.description || "Structured coding challenge."}
               </p>
+
+              {/* Creator & Team Metadata */}
+              <div className="flex items-center gap-3 pt-1 text-xs text-slate-500 dark:text-slate-400 flex-wrap">
+                {challenge.creatorName && (
+                  <span>Created by <strong className="text-slate-700 dark:text-slate-300">{challenge.creatorName}</strong></span>
+                )}
+                {isTeam && challenge.teamId && challenge.teamName && (
+                  <span>
+                    Team:{" "}
+                    <Link href={`/app/teams/${challenge.teamId}`} className="text-blue-600 dark:text-blue-400 underline underline-offset-2">
+                      {challenge.teamName}
+                    </Link>
+                  </span>
+                )}
+              </div>
             </div>
 
             {/* Action Buttons */}
@@ -209,35 +246,39 @@ export default function ChallengeDetailPage({
               )}
 
               {!userP ? (
-                <Button
-                  size="sm"
-                  onClick={handleJoin}
-                  disabled={actionLoading}
-                  className="gap-2 text-xs h-8"
-                >
-                  {actionLoading ? (
-                    <Loader2 className="h-3.5 w-3.5 animate-spin" />
-                  ) : (
-                    <Trophy className="h-3.5 w-3.5" />
-                  )}
-                  Join Challenge
-                </Button>
+                !isPersonal && (
+                  <Button
+                    size="sm"
+                    onClick={handleJoin}
+                    disabled={actionLoading}
+                    className="gap-2 text-xs h-8"
+                  >
+                    {actionLoading ? (
+                      <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                    ) : (
+                      <Trophy className="h-3.5 w-3.5" />
+                    )}
+                    Join Challenge
+                  </Button>
+                )
               ) : userP.completed ? (
                 <Badge variant="success" className="gap-1.5 py-1 px-2.5 text-xs font-semibold">
                   <CheckCircle2 className="h-3.5 w-3.5" />
                   Completed Challenge
                 </Badge>
               ) : (
-                <Button
-                  variant="ghost"
-                  size="sm"
-                  onClick={handleLeave}
-                  disabled={actionLoading}
-                  className="gap-1.5 text-xs h-8 text-slate-500 dark:text-slate-400 hover:text-red-600 dark:hover:text-red-400 hover:bg-red-50 dark:hover:bg-red-950/40"
-                >
-                  <LogOut className="h-3.5 w-3.5" />
-                  Leave Challenge
-                </Button>
+                !isPersonal && (
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    onClick={handleLeave}
+                    disabled={actionLoading}
+                    className="gap-1.5 text-xs h-8 text-slate-500 dark:text-slate-400 hover:text-red-600 dark:hover:text-red-400 hover:bg-red-50 dark:hover:bg-red-950/40"
+                  >
+                    <LogOut className="h-3.5 w-3.5" />
+                    Leave Challenge
+                  </Button>
+                )
               )}
             </div>
           </div>
@@ -342,7 +383,7 @@ export default function ChallengeDetailPage({
         <CardContent className="p-0">
           {!challenge.participants?.length ? (
             <div className="p-6 text-center text-xs text-slate-500 dark:text-slate-400">
-              No participants yet. Be the first to join!
+              No participants yet.
             </div>
           ) : (
             <div className="overflow-x-auto w-full">

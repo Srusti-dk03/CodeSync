@@ -7,6 +7,7 @@ import ChallengeParticipant, {
 } from "@/lib/db/models/ChallengeParticipant";
 import LeetCodeProfile from "@/lib/db/models/LeetCodeProfile";
 import TeamMember from "@/lib/db/models/TeamMember";
+import Team, { ITeamDocument } from "@/lib/db/models/Team";
 import { badgeService } from "./badge.service";
 import { activityService } from "./activity.service";
 import { notificationService } from "./notification.service";
@@ -27,6 +28,8 @@ export interface ChallengeParticipantDto {
 export interface ChallengeDto {
   id: string;
   creatorId: string;
+  creatorName?: string;
+  creatorAvatar?: string;
   isOwner?: boolean;
   title: string;
   description: string;
@@ -35,11 +38,12 @@ export interface ChallengeDto {
   topic?: string;
   difficulty?: string;
   teamId?: string;
+  teamName?: string;
   startDate: Date | string;
   endDate: Date | string;
   points: number;
   status: string;
-  visibility: string;
+  visibility: "PERSONAL" | "TEAM" | "PUBLIC" | "PRIVATE" | string;
   targetMode?: "PROBLEMS" | "DAYS";
   consecutiveDays?: boolean;
   participantCount: number;
@@ -104,7 +108,7 @@ async function getProblemDetails(
 
 export class ChallengeService {
   /**
-   * Create a new Challenge.
+   * Create a new Challenge (PERSONAL, TEAM, or PUBLIC).
    */
   public async createChallenge(
     clerkUserId: string,
@@ -121,7 +125,7 @@ export class ChallengeService {
       startDate: string;
       endDate: string;
       points?: number;
-      visibility?: "PUBLIC" | "PRIVATE" | "TEAM";
+      visibility?: "PERSONAL" | "TEAM" | "PUBLIC" | "PRIVATE";
     }
   ): Promise<ChallengeDto> {
     await connectToDatabase();
@@ -131,6 +135,12 @@ export class ChallengeService {
 
     if (!data.title || !data.title.trim()) {
       throw new AppError("Challenge title is required", 400);
+    }
+    if (data.title.trim().length > 100) {
+      throw new AppError("Challenge title cannot exceed 100 characters", 400);
+    }
+    if (data.description && data.description.trim().length > 500) {
+      throw new AppError("Challenge description cannot exceed 500 characters", 400);
     }
     if (!data.target || data.target < 1) {
       throw new AppError("Target must be at least 1", 400);
@@ -146,17 +156,52 @@ export class ChallengeService {
       throw new AppError("End date must be after start date", 400);
     }
 
-    // Verify team membership if it's a team challenge
-    if (data.type === "TEAM" || data.teamId) {
-      if (!data.teamId) throw new AppError("Team ID is required for team challenges", 400);
+    // Determine normalized audience
+    let normalizedVisibility: "PERSONAL" | "TEAM" | "PUBLIC" = "PUBLIC";
+    if (data.visibility === "PERSONAL" || data.visibility === "PRIVATE") {
+      normalizedVisibility = "PERSONAL";
+    } else if (data.visibility === "TEAM" || data.type === "TEAM" || data.teamId) {
+      normalizedVisibility = "TEAM";
+    } else {
+      normalizedVisibility = "PUBLIC";
+    }
+
+    let finalTeamId: mongoose.Types.ObjectId | undefined = undefined;
+
+    // Audience Specific Validation
+    if (normalizedVisibility === "TEAM") {
+      if (!data.teamId) {
+        throw new AppError("Team selection is required for team challenges", 400);
+      }
+      const team = await Team.findById(data.teamId);
+      if (!team) {
+        throw new AppError("Selected team not found", 404);
+      }
       const membership = await TeamMember.findOne({
-        teamId: data.teamId,
+        teamId: team._id,
         userId: user._id,
       });
       if (!membership) {
-        throw new AppError("You must be a member of the team to create a team challenge", 403);
+        throw new AppError("You must be a member of the selected team to create a team challenge", 403);
+      }
+      finalTeamId = team._id;
+    } else if (normalizedVisibility === "PUBLIC") {
+      // Spam Protection: rate limit creating public challenges (max 5 in 10 minutes)
+      const tenMinutesAgo = new Date(Date.now() - 10 * 60 * 1000);
+      const recentCount = await Challenge.countDocuments({
+        creatorId: user._id,
+        visibility: "PUBLIC",
+        createdAt: { $gte: tenMinutesAgo },
+      });
+      if (recentCount >= 5) {
+        throw new AppError(
+          "You have created multiple public challenges recently. Please wait a few minutes before creating another.",
+          429
+        );
       }
     }
+
+    const points = Math.min(1000, Math.max(10, Number(data.points) || 100));
 
     const challenge = await Challenge.create({
       creatorId: user._id,
@@ -168,12 +213,12 @@ export class ChallengeService {
       consecutiveDays: data.consecutiveDays ?? (data.type === "STREAK"),
       topic: data.topic?.trim() || "",
       difficulty: data.difficulty || undefined,
-      teamId: data.teamId ? new mongoose.Types.ObjectId(data.teamId) : undefined,
+      teamId: finalTeamId,
       startDate: start,
       endDate: end,
-      points: Number(data.points) || 100,
+      points,
       status: start > new Date() ? "UPCOMING" : "ACTIVE",
-      visibility: data.teamId ? "TEAM" : data.visibility || "PUBLIC",
+      visibility: normalizedVisibility,
     });
 
     // Automatically join the creator to the challenge
@@ -203,10 +248,11 @@ export class ChallengeService {
       consecutiveDays?: boolean;
       topic?: string;
       difficulty?: "Easy" | "Medium" | "Hard" | "";
+      teamId?: string;
       startDate?: string;
       endDate?: string;
       points?: number;
-      visibility?: "PUBLIC" | "PRIVATE" | "TEAM";
+      visibility?: "PERSONAL" | "TEAM" | "PUBLIC" | "PRIVATE";
     }
   ): Promise<ChallengeDto> {
     await connectToDatabase();
@@ -224,9 +270,12 @@ export class ChallengeService {
 
     if (data.title !== undefined) {
       if (!data.title.trim()) throw new AppError("Challenge title is required", 400);
+      if (data.title.trim().length > 100) throw new AppError("Challenge title cannot exceed 100 characters", 400);
       challenge.title = data.title.trim();
     }
-    if (data.description !== undefined) challenge.description = data.description.trim();
+    if (data.description !== undefined) {
+      challenge.description = data.description.trim();
+    }
     if (data.type !== undefined) challenge.type = data.type;
     if (data.targetMode !== undefined) challenge.targetMode = data.targetMode;
     if (data.consecutiveDays !== undefined) challenge.consecutiveDays = data.consecutiveDays;
@@ -236,8 +285,9 @@ export class ChallengeService {
       challenge.target = Number(data.target);
     }
     if (data.points !== undefined) {
-      if (Number(data.points) < 10) throw new AppError("Points must be at least 10", 400);
-      challenge.points = Number(data.points);
+      const p = Number(data.points);
+      if (p < 10 || p > 1000) throw new AppError("Points must be between 10 and 1000", 400);
+      challenge.points = p;
     }
     if (data.topic !== undefined) challenge.topic = data.topic.trim();
     if (data.difficulty !== undefined) {
@@ -252,6 +302,34 @@ export class ChallengeService {
     }
     if (challenge.endDate <= challenge.startDate) {
       throw new AppError("End date must be after start date", 400);
+    }
+
+    // Handle Audience / Visibility updates
+    if (data.visibility !== undefined) {
+      let targetVis = data.visibility;
+      if (targetVis === "PRIVATE") targetVis = "PERSONAL";
+
+      if (targetVis === "TEAM") {
+        const teamIdToUse = data.teamId || challenge.teamId?.toString();
+        if (!teamIdToUse) {
+          throw new AppError("Team selection is required when changing audience to Team", 400);
+        }
+        const membership = await TeamMember.findOne({
+          teamId: teamIdToUse,
+          userId: user._id,
+        });
+        if (!membership) {
+          throw new AppError("You must be a member of the selected team", 403);
+        }
+        challenge.visibility = "TEAM";
+        challenge.teamId = new mongoose.Types.ObjectId(teamIdToUse);
+      } else if (targetVis === "PERSONAL") {
+        challenge.visibility = "PERSONAL";
+        challenge.teamId = undefined;
+      } else {
+        challenge.visibility = "PUBLIC";
+        challenge.teamId = undefined;
+      }
     }
 
     challenge.status = challenge.startDate > new Date() ? "UPCOMING" : "ACTIVE";
@@ -297,24 +375,70 @@ export class ChallengeService {
   }
 
   /**
-   * List challenges with current user's participation status and status filter.
+   * List challenges accessible to user based on scope ("my" vs "community"), teamId, and status filter.
    */
   public async getChallenges(
     clerkUserId: string,
-    filterStatus?: string
+    filterStatus?: string,
+    scope?: string,
+    teamId?: string
   ): Promise<ChallengeDto[]> {
     await connectToDatabase();
 
     const user = await findUserByAuthId(clerkUserId);
     if (!user) return [];
 
-    const allChallenges = await Challenge.find({}).sort({ startDate: -1 });
-    const challengeIds = allChallenges.map((c) => c._id);
+    // 1. Determine user team memberships & participating challenge IDs
+    const userMemberships = await TeamMember.find({ userId: user._id });
+    const userTeamIds = userMemberships.map((m) => m.teamId);
 
-    // Auto-evaluate current user's progress for active challenges
-    for (const c of allChallenges) {
-      const p = await ChallengeParticipant.findOne({ challengeId: c._id, userId: user._id });
-      if (p) {
+    const userParticipations = await ChallengeParticipant.find({ userId: user._id });
+    const userParticipatingChallengeIds = userParticipations.map((p) => p.challengeId);
+
+    // 2. Build MongoDB query strictly enforcing audience visibility
+    let query: Record<string, unknown> = {};
+
+    if (scope === "my") {
+      // My Challenges: challenges created by user OR challenges joined by user
+      query = {
+        $or: [
+          { creatorId: user._id },
+          { _id: { $in: userParticipatingChallengeIds } },
+        ],
+      };
+    } else if (scope === "community") {
+      // Community Challenges: strictly PUBLIC challenges
+      query = { visibility: "PUBLIC" };
+    } else if (teamId) {
+      // Team specific challenges
+      const isMember = userTeamIds.some((tId) => tId.toString() === teamId);
+      const team = await Team.findById(teamId);
+      if (!isMember && (!team || team.visibility !== "PUBLIC")) {
+        throw new AppError("Access denied: You are not a member of this team", 403);
+      }
+      query = { teamId: new mongoose.Types.ObjectId(teamId) };
+    } else {
+      // Default: All challenges visible to this user
+      query = {
+        $or: [
+          { visibility: "PUBLIC" },
+          { creatorId: user._id },
+          { _id: { $in: userParticipatingChallengeIds } },
+          { visibility: "TEAM", teamId: { $in: userTeamIds } },
+        ],
+      };
+    }
+
+    const challenges = await Challenge.find(query)
+      .sort({ startDate: -1 })
+      .populate<{ creatorId: IUserDocument }>("creatorId")
+      .populate<{ teamId: ITeamDocument }>("teamId");
+
+    const challengeIds = challenges.map((c) => c._id);
+
+    // Auto-evaluate current user's progress for participating active challenges
+    for (const c of challenges) {
+      if (userParticipatingChallengeIds.some((id) => id.toString() === c._id.toString())) {
         await this.evaluateUserProgress(user._id, c._id);
       }
     }
@@ -325,7 +449,7 @@ export class ChallengeService {
 
     const result: ChallengeDto[] = [];
 
-    for (const c of allChallenges) {
+    for (const c of challenges) {
       const cParticipants = participants.filter(
         (p) => p.challengeId.toString() === c._id.toString()
       );
@@ -334,13 +458,13 @@ export class ChallengeService {
       );
 
       const isCompletedByUser = userP?.completed === true;
-      const isOwner = c.creatorId.toString() === user._id.toString();
+      const isOwner = c.creatorId && (c.creatorId as any)._id
+        ? (c.creatorId as any)._id.toString() === user._id.toString()
+        : c.creatorId?.toString() === user._id.toString();
+
       const computedStatus = isCompletedByUser ? "COMPLETED" : c.status;
 
-      // Filter logic:
-      // ACTIVE: computedStatus === "ACTIVE"
-      // COMPLETED: computedStatus === "COMPLETED"
-      // UPCOMING: computedStatus === "UPCOMING"
+      // Filter logic by status:
       if (filterStatus === "ACTIVE") {
         if (computedStatus !== "ACTIVE") continue;
       } else if (filterStatus === "COMPLETED") {
@@ -349,9 +473,14 @@ export class ChallengeService {
         if (computedStatus !== "UPCOMING") continue;
       }
 
+      const creatorDoc = c.creatorId as any;
+      const teamDoc = c.teamId as any;
+
       result.push({
         id: c._id.toString(),
-        creatorId: c.creatorId.toString(),
+        creatorId: creatorDoc?._id ? creatorDoc._id.toString() : c.creatorId?.toString() || "",
+        creatorName: creatorDoc?.name || "Developer",
+        creatorAvatar: creatorDoc?.profileImage || "",
         isOwner,
         title: c.title,
         description: c.description,
@@ -359,7 +488,8 @@ export class ChallengeService {
         target: c.target,
         topic: c.topic,
         difficulty: c.difficulty,
-        teamId: c.teamId ? c.teamId.toString() : undefined,
+        teamId: teamDoc?._id ? teamDoc._id.toString() : undefined,
+        teamName: teamDoc?.name || undefined,
         startDate: c.startDate,
         endDate: c.endDate,
         points: c.points,
@@ -384,7 +514,7 @@ export class ChallengeService {
   }
 
   /**
-   * Get detailed challenge info + participant leaderboard.
+   * Get detailed challenge info + participant leaderboard with strict audience authorization.
    */
   public async getChallengeById(
     clerkUserId: string,
@@ -395,17 +525,37 @@ export class ChallengeService {
     const user = await findUserByAuthId(clerkUserId);
     if (!user) throw new AppError("User not found", 404);
 
-    const challenge = await Challenge.findById(challengeId);
+    const challenge = await Challenge.findById(challengeId)
+      .populate<{ creatorId: IUserDocument }>("creatorId")
+      .populate<{ teamId: ITeamDocument }>("teamId");
+
     if (!challenge) throw new AppError("Challenge not found", 404);
 
-    // If TEAM challenge, verify membership
-    if (challenge.teamId) {
-      const membership = await TeamMember.findOne({
-        teamId: challenge.teamId,
+    const creatorIdStr = challenge.creatorId && (challenge.creatorId as any)._id
+      ? (challenge.creatorId as any)._id.toString()
+      : challenge.creatorId?.toString();
+    const isOwner = creatorIdStr === user._id.toString();
+
+    // Check Audience Authorization
+    const visibility = challenge.visibility;
+    if (visibility === "PERSONAL" || visibility === "PRIVATE") {
+      const isParticipant = await ChallengeParticipant.findOne({
+        challengeId: challenge._id,
         userId: user._id,
       });
-      if (!membership) {
-        throw new AppError("Access denied: You must be a member of this team to view this challenge", 403);
+      if (!isOwner && !isParticipant) {
+        throw new AppError("Access denied: This is a private personal challenge", 403);
+      }
+    } else if (visibility === "TEAM" || challenge.teamId) {
+      const teamIdObj = (challenge.teamId as any)?._id || challenge.teamId;
+      if (teamIdObj) {
+        const membership = await TeamMember.findOne({
+          teamId: teamIdObj,
+          userId: user._id,
+        });
+        if (!membership && !isOwner) {
+          throw new AppError("Access denied: You must be a member of this team to view this challenge", 403);
+        }
       }
     }
 
@@ -421,7 +571,6 @@ export class ChallengeService {
     );
 
     const isCompletedByUser = userP?.completed === true;
-    const isOwner = challenge.creatorId.toString() === user._id.toString();
     const computedStatus = isCompletedByUser ? "COMPLETED" : challenge.status;
 
     // Format participant leaderboard
@@ -447,9 +596,14 @@ export class ChallengeService {
       p.rank = idx + 1;
     });
 
+    const creatorDoc = challenge.creatorId as any;
+    const teamDoc = challenge.teamId as any;
+
     return {
       id: challenge._id.toString(),
-      creatorId: challenge.creatorId.toString(),
+      creatorId: creatorIdStr || "",
+      creatorName: creatorDoc?.name || "Developer",
+      creatorAvatar: creatorDoc?.profileImage || "",
       isOwner,
       title: challenge.title,
       description: challenge.description,
@@ -457,7 +611,8 @@ export class ChallengeService {
       target: challenge.target,
       topic: challenge.topic,
       difficulty: challenge.difficulty,
-      teamId: challenge.teamId ? challenge.teamId.toString() : undefined,
+      teamId: teamDoc?._id ? teamDoc._id.toString() : undefined,
+      teamName: teamDoc?.name || undefined,
       startDate: challenge.startDate,
       endDate: challenge.endDate,
       points: challenge.points,
@@ -480,7 +635,7 @@ export class ChallengeService {
   }
 
   /**
-   * Join an active challenge.
+   * Join an active challenge (Enforcing Personal / Team / Public access rules).
    */
   public async joinChallenge(
     clerkUserId: string,
@@ -494,7 +649,18 @@ export class ChallengeService {
     const challenge = await Challenge.findById(challengeId);
     if (!challenge) throw new AppError("Challenge not found", 404);
 
-    if (challenge.teamId) {
+    // 1. PERSONAL challenge cannot be joined by other users
+    if (challenge.visibility === "PERSONAL" || challenge.visibility === "PRIVATE") {
+      if (challenge.creatorId.toString() !== user._id.toString()) {
+        throw new AppError("Personal challenges cannot be joined by other users", 403);
+      }
+    }
+
+    // 2. TEAM challenge requires team membership
+    if (challenge.visibility === "TEAM" || challenge.teamId) {
+      if (!challenge.teamId) {
+        throw new AppError("Team challenge configuration is invalid", 400);
+      }
       const membership = await TeamMember.findOne({
         teamId: challenge.teamId,
         userId: user._id,
@@ -504,6 +670,7 @@ export class ChallengeService {
       }
     }
 
+    // 3. Prevent duplicate participation
     const existing = await ChallengeParticipant.findOne({
       challengeId: challenge._id,
       userId: user._id,
@@ -540,7 +707,7 @@ export class ChallengeService {
   }
 
   /**
-   * Leave an uncompleted challenge.
+   * Leave an uncompleted challenge (PERSONAL challenges cannot be left).
    */
   public async leaveChallenge(
     clerkUserId: string,
@@ -550,6 +717,13 @@ export class ChallengeService {
 
     const user = await findUserByAuthId(clerkUserId);
     if (!user) throw new AppError("User not found", 404);
+
+    const challenge = await Challenge.findById(challengeId);
+    if (!challenge) throw new AppError("Challenge not found", 404);
+
+    if (challenge.visibility === "PERSONAL" || challenge.visibility === "PRIVATE") {
+      throw new AppError("You cannot leave your own personal challenge", 400);
+    }
 
     const participant = await ChallengeParticipant.findOne({
       challengeId,
