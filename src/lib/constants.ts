@@ -34,8 +34,8 @@ export const NAV_ITEMS: NavItem[] = [
     icon: Users,
   },
   {
-    title: "Explore",
-    href: "/app/explore",
+    title: "Discover",
+    href: "/app/discover",
     icon: Compass,
   },
   {
