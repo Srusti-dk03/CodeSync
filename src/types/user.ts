@@ -1,6 +1,7 @@
 export interface IUser {
   _id?: string;
-  clerkId: string;
+  supabaseUserId?: string;
+  clerkId?: string;
   email: string;
   name: string;
   profileImage?: string;

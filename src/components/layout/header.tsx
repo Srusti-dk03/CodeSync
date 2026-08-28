@@ -2,13 +2,14 @@
 
 import { useState } from "react";
 import { usePathname } from "next/navigation";
-import { UserButton, useUser } from "@clerk/nextjs";
+import { useUser } from "@/context/auth-context";
 import { Menu, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Sidebar } from "@/components/layout/sidebar";
 import { Logo } from "@/components/common/logo";
 import { NotificationCenter } from "@/components/layout/notification-center";
 import { ThemeToggle } from "@/components/common/theme-toggle";
+import { UserMenu } from "@/components/layout/user-menu";
 import { NAV_ITEMS } from "@/lib/constants";
 
 export function Header() {
@@ -48,18 +49,12 @@ export function Header() {
       <div className="flex items-center gap-2.5 shrink-0">
         {user && (
           <span className="hidden sm:inline-block text-xs text-slate-500 dark:text-slate-400 font-medium">
-            {user.primaryEmailAddress?.emailAddress}
+            {user.email}
           </span>
         )}
         <ThemeToggle />
         <NotificationCenter />
-        <UserButton
-          appearance={{
-            elements: {
-              avatarBox: "h-7 w-7 rounded-full border border-slate-200 dark:border-slate-700",
-            },
-          }}
-        />
+        <UserMenu />
       </div>
 
       {/* Mobile Navigation Drawer Overlay */}

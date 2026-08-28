@@ -1,7 +1,8 @@
 import mongoose, { Schema, Document, Model } from "mongoose";
 
 export interface IUserDocument extends Document {
-  clerkId: string;
+  supabaseUserId?: string;
+  clerkId?: string;
   email: string;
   name: string;
   profileImage?: string;
@@ -12,10 +13,15 @@ export interface IUserDocument extends Document {
 
 const UserSchema: Schema<IUserDocument> = new Schema(
   {
+    supabaseUserId: {
+      type: String,
+      sparse: true,
+      unique: true,
+      index: true,
+    },
     clerkId: {
       type: String,
-      required: [true, "Clerk ID is required"],
-      unique: true,
+      sparse: true,
       index: true,
     },
     email: {

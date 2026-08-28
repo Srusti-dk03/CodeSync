@@ -1,45 +1,44 @@
 import { NextResponse } from "next/server";
-import { auth, currentUser } from "@clerk/nextjs/server";
+import { createClient } from "@/lib/supabase/server";
 import { syncUserWithDatabase } from "@/lib/db/services/user-service";
 
 export async function POST() {
   try {
-    const { userId } = await auth();
-    if (!userId) {
+    const supabase = await createClient();
+    const {
+      data: { user },
+      error,
+    } = await supabase.auth.getUser();
+
+    if (error || !user) {
       return NextResponse.json(
-        { success: false, error: "Unauthorized" },
+        { success: false, error: "Unauthorized: User not authenticated" },
         { status: 401 }
       );
     }
 
-    const user = await currentUser();
-    if (!user) {
-      return NextResponse.json(
-        { success: false, error: "User identity not found in Clerk" },
-        { status: 404 }
-      );
-    }
-
-    const primaryEmail = user.emailAddresses.find(
-      (e) => e.id === user.primaryEmailAddressId
-    )?.emailAddress || user.emailAddresses[0]?.emailAddress || "";
-
+    const meta = user.user_metadata || {};
     const name =
-      [user.firstName, user.lastName].filter(Boolean).join(" ") ||
-      user.username ||
+      meta.full_name ||
+      meta.name ||
+      [meta.first_name, meta.last_name].filter(Boolean).join(" ") ||
+      user.email?.split("@")[0] ||
       "Developer";
 
+    const profileImage = meta.avatar_url || meta.picture || "";
+
     const dbUser = await syncUserWithDatabase({
-      clerkId: user.id,
-      email: primaryEmail,
+      supabaseUserId: user.id,
+      email: user.email || "",
       name,
-      profileImage: user.imageUrl,
+      profileImage,
     });
 
     return NextResponse.json({
       success: true,
       user: {
-        clerkId: dbUser.clerkId,
+        id: dbUser._id.toString(),
+        supabaseUserId: dbUser.supabaseUserId,
         email: dbUser.email,
         name: dbUser.name,
         profileImage: dbUser.profileImage,

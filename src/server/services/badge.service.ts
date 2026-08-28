@@ -9,6 +9,7 @@ import Verification from "@/lib/db/models/Verification";
 import { activityService } from "./activity.service";
 import { notificationService } from "./notification.service";
 import { AppError } from "../middleware/error.middleware";
+import { findUserByAuthId } from "../utils/auth-helpers";
 
 export interface BadgeDto {
   id: string;
@@ -564,7 +565,7 @@ export class BadgeService {
     await connectToDatabase();
     await this.ensureSeedBadges();
 
-    const user = await User.findOne({ clerkId: clerkUserId });
+    const user = await findUserByAuthId(clerkUserId);
     if (!user) return [];
 
     // Trigger evaluation on view

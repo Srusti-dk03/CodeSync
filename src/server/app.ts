@@ -1,6 +1,5 @@
 import express, { Express } from "express";
 import cors from "cors";
-import { clerkMiddleware } from "@clerk/express";
 import { config, validateEnv } from "./config";
 import healthRoutes from "./routes/health.routes";
 import userRoutes from "./routes/user.routes";
@@ -17,6 +16,7 @@ import masteryRoutes from "./routes/mastery.routes";
 import analyticsRoutes from "./routes/analytics.routes";
 import insightsRoutes from "./routes/insights.routes";
 import { apiLimiter } from "./middleware/rate-limit.middleware";
+import { optionalAuthMiddleware } from "./middleware/auth.middleware";
 import { errorHandler, AppError } from "./middleware/error.middleware";
 
 export function createApp(): Express {
@@ -58,13 +58,10 @@ export function createApp(): Express {
   // JSON Body Parser
   app.use(express.json({ limit: "1mb" }));
 
-  // Attach Clerk middleware globally so req.auth is populated for rate limiter & routes
-  app.use(
-    clerkMiddleware({
-      publishableKey: config.clerkPublishableKey,
-      secretKey: config.clerkSecretKey,
-    })
-  );
+  // Extract optional authentication token if present for rate limiter keying
+  app.use("/api", (req, res, next) => {
+    optionalAuthMiddleware(req, res, next);
+  });
 
   // Apply general API rate limiter to all /api routes (keys by user if authenticated, IP if unauthenticated)
   app.use("/api", apiLimiter);

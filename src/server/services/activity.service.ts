@@ -4,6 +4,7 @@ import User, { IUserDocument } from "@/lib/db/models/User";
 import Activity, { IActivityDocument } from "@/lib/db/models/Activity";
 import TeamMember from "@/lib/db/models/TeamMember";
 import { AppError } from "../middleware/error.middleware";
+import { findUserByAuthId } from "../utils/auth-helpers";
 
 export interface ActivityDto {
   id: string;
@@ -44,7 +45,7 @@ export class ActivityService {
   ): Promise<ActivityDto[]> {
     await connectToDatabase();
 
-    const user = await User.findOne({ clerkId: clerkUserId });
+    const user = await findUserByAuthId(clerkUserId);
     if (!user) return [];
 
     const activities = await Activity.find({ userId: user._id })
@@ -73,7 +74,7 @@ export class ActivityService {
   ): Promise<ActivityDto[]> {
     await connectToDatabase();
 
-    const user = await User.findOne({ clerkId: clerkUserId });
+    const user = await findUserByAuthId(clerkUserId);
     if (!user) throw new AppError("User not found", 404);
 
     const membership = await TeamMember.findOne({

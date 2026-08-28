@@ -6,6 +6,7 @@ import LeetCodeProfile from "@/lib/db/models/LeetCodeProfile";
 import MasterySnapshot from "@/lib/db/models/MasterySnapshot";
 import { analyticsService } from "./analytics.service";
 import { AppError } from "../middleware/error.middleware";
+import { findUserByAuthId } from "../utils/auth-helpers";
 
 export interface MasteryScoreDto {
   hasEnoughData: boolean;
@@ -39,7 +40,7 @@ export class MasteryService {
   public async getMasteryScore(clerkUserId: string): Promise<MasteryScoreDto> {
     await connectToDatabase();
 
-    const user = await User.findOne({ clerkId: clerkUserId });
+    const user = await findUserByAuthId(clerkUserId);
     if (!user) throw new AppError("User not found", 404);
 
     const analytics = await analyticsService.getUserAnalytics(clerkUserId);
@@ -152,7 +153,7 @@ export class MasteryService {
   public async getMasteryHistory(clerkUserId: string): Promise<MasterySnapshotDto[]> {
     await connectToDatabase();
 
-    const user = await User.findOne({ clerkId: clerkUserId });
+    const user = await findUserByAuthId(clerkUserId);
     if (!user) return [];
 
     const snapshots = await MasterySnapshot.find({ userId: user._id })

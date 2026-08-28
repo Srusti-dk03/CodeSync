@@ -172,7 +172,7 @@ export class LeetCodeController {
       const clerkUserId = req.auth?.userId;
       if (!clerkUserId) return next(new AppError("Unauthorized", 401));
 
-      const user = await userService.getOrCreateUserByClerkId(clerkUserId);
+      const user = await userService.getOrCreateUserByAuthId(clerkUserId, req.auth?.email || "");
       const leetcode = await leetCodeService.getProfile(clerkUserId);
 
       return res.status(200).json({

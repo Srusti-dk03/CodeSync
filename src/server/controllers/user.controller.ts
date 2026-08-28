@@ -15,12 +15,15 @@ export class UserController {
     next: NextFunction
   ) {
     try {
-      const clerkUserId = req.auth?.userId;
-      if (!clerkUserId) {
+      const authUserId = req.auth?.userId;
+      if (!authUserId) {
         return next(new AppError("Unauthorized", 401));
       }
 
-      const user = await userService.getOrCreateUserByClerkId(clerkUserId);
+      const user = await userService.getOrCreateUserByAuthId(
+        authUserId,
+        req.auth?.email || ""
+      );
       return res.status(200).json(user);
     } catch (error) {
       return next(error);
@@ -37,8 +40,8 @@ export class UserController {
     next: NextFunction
   ) {
     try {
-      const clerkUserId = req.auth?.userId;
-      if (!clerkUserId) {
+      const authUserId = req.auth?.userId;
+      if (!authUserId) {
         return next(new AppError("Unauthorized", 401));
       }
 
@@ -51,7 +54,7 @@ export class UserController {
       }
 
       const updatedUser = await userService.updateUserProfile(
-        clerkUserId,
+        authUserId,
         validationResult.data
       );
 

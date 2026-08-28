@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Trophy, Loader2, AlertCircle } from "lucide-react";
 import { api, ApiError } from "@/lib/api/client";
-import { useAuth } from "@clerk/nextjs";
+import { useAuth } from "@/context/auth-context";
 import { ChallengeDto } from "@/server/services/challenge.service";
 
 interface CreateChallengeDialogProps {

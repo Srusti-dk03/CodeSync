@@ -11,6 +11,7 @@ import { badgeService } from "./badge.service";
 import { activityService } from "./activity.service";
 import { notificationService } from "./notification.service";
 import { AppError } from "../middleware/error.middleware";
+import { findUserByAuthId } from "../utils/auth-helpers";
 
 export interface ChallengeParticipantDto {
   userId: string;
@@ -125,7 +126,7 @@ export class ChallengeService {
   ): Promise<ChallengeDto> {
     await connectToDatabase();
 
-    const user = await User.findOne({ clerkId: clerkUserId });
+    const user = await findUserByAuthId(clerkUserId);
     if (!user) throw new AppError("User not found", 404);
 
     if (!data.title || !data.title.trim()) {
@@ -210,7 +211,7 @@ export class ChallengeService {
   ): Promise<ChallengeDto> {
     await connectToDatabase();
 
-    const user = await User.findOne({ clerkId: clerkUserId });
+    const user = await findUserByAuthId(clerkUserId);
     if (!user) throw new AppError("User not found", 404);
 
     const challenge = await Challenge.findById(challengeId);
@@ -275,7 +276,7 @@ export class ChallengeService {
   ): Promise<{ success: boolean }> {
     await connectToDatabase();
 
-    const user = await User.findOne({ clerkId: clerkUserId });
+    const user = await findUserByAuthId(clerkUserId);
     if (!user) throw new AppError("User not found", 404);
 
     const challenge = await Challenge.findById(challengeId);
@@ -304,7 +305,7 @@ export class ChallengeService {
   ): Promise<ChallengeDto[]> {
     await connectToDatabase();
 
-    const user = await User.findOne({ clerkId: clerkUserId });
+    const user = await findUserByAuthId(clerkUserId);
     if (!user) return [];
 
     const allChallenges = await Challenge.find({}).sort({ startDate: -1 });
@@ -391,7 +392,7 @@ export class ChallengeService {
   ): Promise<ChallengeDto> {
     await connectToDatabase();
 
-    const user = await User.findOne({ clerkId: clerkUserId });
+    const user = await findUserByAuthId(clerkUserId);
     if (!user) throw new AppError("User not found", 404);
 
     const challenge = await Challenge.findById(challengeId);
@@ -487,7 +488,7 @@ export class ChallengeService {
   ): Promise<ChallengeDto> {
     await connectToDatabase();
 
-    const user = await User.findOne({ clerkId: clerkUserId });
+    const user = await findUserByAuthId(clerkUserId);
     if (!user) throw new AppError("User not found", 404);
 
     const challenge = await Challenge.findById(challengeId);
@@ -547,7 +548,7 @@ export class ChallengeService {
   ): Promise<boolean> {
     await connectToDatabase();
 
-    const user = await User.findOne({ clerkId: clerkUserId });
+    const user = await findUserByAuthId(clerkUserId);
     if (!user) throw new AppError("User not found", 404);
 
     const participant = await ChallengeParticipant.findOne({

@@ -10,6 +10,15 @@ import { activityService } from "./activity.service";
 import { challengeService } from "./challenge.service";
 import { badgeService } from "./badge.service";
 import { AppError } from "../middleware/error.middleware";
+import { findUserByAuthId } from "../utils/auth-helpers";
+
+async function findProfileByAuthId(authId: string, userId?: any) {
+  const query: any[] = [{ supabaseUserId: authId }, { clerkUserId: authId }];
+  if (userId) {
+    query.push({ userId });
+  }
+  return LeetCodeProfile.findOne({ $or: query });
+}
 
 export interface LeetCodeProfileResponseDto {
   id: string;
@@ -69,9 +78,10 @@ export function formatLeetCodeProfileResponse(
   profile: ILeetCodeProfileDocument
 ): LeetCodeProfileResponseDto {
   const token = profile.verificationCode || "";
+  const authId = profile.supabaseUserId || profile.clerkUserId || "";
   return {
     id: profile._id.toString(),
-    clerkUserId: profile.clerkUserId,
+    clerkUserId: authId,
     username: profile.username,
     ranking: profile.ranking || 0,
     problemsSolved: profile.problemsSolved || {
@@ -288,7 +298,7 @@ export class LeetCodeService {
   ): Promise<VerificationSessionStatusDto> {
     await connectToDatabase();
 
-    const user = await User.findOne({ clerkId: clerkUserId });
+    const user = await findUserByAuthId(clerkUserId);
     if (!user) {
       throw new AppError("CodeSync user profile not found", 404);
     }
@@ -302,7 +312,7 @@ export class LeetCodeService {
     const existingVerified = await LeetCodeProfile.findOne({
       username: new RegExp(`^${trimmedUsername}$`, "i"),
       isVerified: true,
-      clerkUserId: { $ne: clerkUserId },
+      userId: { $ne: user._id },
     });
 
     if (existingVerified) {
@@ -312,7 +322,7 @@ export class LeetCodeService {
       );
     }
 
-    let profile = await LeetCodeProfile.findOne({ clerkUserId });
+    let profile = await findProfileByAuthId(clerkUserId, user._id);
     const now = new Date();
 
     // 2. Cooldown Enforcement: Check 24-hour lockout
@@ -375,6 +385,7 @@ export class LeetCodeService {
 
     if (!profile) {
       profile = new LeetCodeProfile({
+        supabaseUserId: clerkUserId,
         clerkUserId,
         userId: user._id,
         username: normalizedData.username,
@@ -448,12 +459,12 @@ export class LeetCodeService {
   ): Promise<VerificationSessionStatusDto> {
     await connectToDatabase();
 
-    const user = await User.findOne({ clerkId: clerkUserId });
+    const user = await findUserByAuthId(clerkUserId);
     if (!user) {
       throw new AppError("CodeSync user profile not found", 404);
     }
 
-    const profile = await LeetCodeProfile.findOne({ clerkUserId });
+    const profile = await findProfileByAuthId(clerkUserId, user._id);
     if (!profile || !profile.verificationSession) {
       return {
         status: "NOT_STARTED",
@@ -575,7 +586,7 @@ export class LeetCodeService {
         const duplicateCheck = await LeetCodeProfile.findOne({
           username: new RegExp(`^${profile.username}$`, "i"),
           isVerified: true,
-          clerkUserId: { $ne: clerkUserId },
+          userId: { $ne: user._id },
         });
 
         if (duplicateCheck) {
@@ -616,7 +627,7 @@ export class LeetCodeService {
           console.warn("Initial sync after verification warning:", err?.message || err);
         });
 
-        const updatedProfile = await LeetCodeProfile.findOne({ clerkUserId });
+        const updatedProfile = await findProfileByAuthId(clerkUserId, user._id);
 
         return {
           sessionId: session.sessionId,
@@ -684,7 +695,8 @@ export class LeetCodeService {
   ): Promise<VerificationSessionStatusDto> {
     await connectToDatabase();
 
-    const profile = await LeetCodeProfile.findOne({ clerkUserId });
+    const user = await findUserByAuthId(clerkUserId);
+    const profile = await findProfileByAuthId(clerkUserId, user?._id);
     if (!profile || !profile.verificationSession) {
       throw new AppError("No active verification session found", 404);
     }
@@ -725,7 +737,8 @@ export class LeetCodeService {
   ): Promise<{ success: boolean }> {
     await connectToDatabase();
 
-    const profile = await LeetCodeProfile.findOne({ clerkUserId });
+    const user = await findUserByAuthId(clerkUserId);
+    const profile = await findProfileByAuthId(clerkUserId, user?._id);
     if (profile && profile.verificationSession && profile.verificationSession.status === "PENDING") {
       profile.verificationSession.status = "FAILED";
       profile.verificationSession.failureReason = "Verification cancelled by user.";
@@ -743,7 +756,8 @@ export class LeetCodeService {
     username: string
   ): Promise<LeetCodeProfileResponseDto> {
     await this.startVerificationSession(clerkUserId, username);
-    const profile = await LeetCodeProfile.findOne({ clerkUserId });
+    const user = await findUserByAuthId(clerkUserId);
+    const profile = await findProfileByAuthId(clerkUserId, user?._id);
     if (!profile) throw new AppError("Failed to initiate profile connection", 500);
     return formatLeetCodeProfileResponse(profile);
   }
@@ -758,7 +772,8 @@ export class LeetCodeService {
     if (status.status === "VERIFIED" && status.profile) {
       return status.profile;
     }
-    const profile = await LeetCodeProfile.findOne({ clerkUserId });
+    const user = await findUserByAuthId(clerkUserId);
+    const profile = await findProfileByAuthId(clerkUserId, user?._id);
     if (!profile) throw new AppError("No LeetCode profile found", 404);
     return formatLeetCodeProfileResponse(profile);
   }
@@ -772,7 +787,8 @@ export class LeetCodeService {
     try {
       await connectToDatabase();
 
-      const profile = await LeetCodeProfile.findOne({ clerkUserId });
+      const user = await findUserByAuthId(clerkUserId);
+      const profile = await findProfileByAuthId(clerkUserId, user?._id);
       if (!profile) {
         return { syncStatus: "NOT_CONNECTED" };
       }
@@ -795,18 +811,18 @@ export class LeetCodeService {
   ): Promise<SyncSummaryDto> {
     await connectToDatabase();
 
-    const profile = await LeetCodeProfile.findOne({ clerkUserId });
+    const user = await findUserByAuthId(clerkUserId);
+    if (!user) {
+      throw new AppError("User not found", 404);
+    }
+
+    const profile = await findProfileByAuthId(clerkUserId, user._id);
     if (!profile) {
       throw new AppError("No LeetCode profile connection found", 404);
     }
 
     if (!profile.isVerified) {
       throw new AppError("Please verify your LeetCode profile before syncing", 400);
-    }
-
-    const user = await User.findOne({ clerkId: clerkUserId });
-    if (!user) {
-      throw new AppError("User not found", 404);
     }
 
     try {
@@ -893,8 +909,19 @@ export class LeetCodeService {
   public async disconnectProfile(clerkUserId: string): Promise<boolean> {
     await connectToDatabase();
 
-    await LeetCodeProfile.deleteOne({ clerkUserId });
-    await User.updateOne({ clerkId: clerkUserId }, { leetcodeUsername: "" });
+    const user = await findUserByAuthId(clerkUserId);
+    await LeetCodeProfile.deleteMany({
+      $or: [
+        { supabaseUserId: clerkUserId },
+        { clerkUserId },
+        ...(user ? [{ userId: user._id }] : []),
+      ],
+    });
+
+    if (user) {
+      user.leetcodeUsername = "";
+      await user.save();
+    }
 
     return true;
   }

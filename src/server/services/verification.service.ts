@@ -10,6 +10,7 @@ import { notificationService } from "./notification.service";
 import { badgeService } from "./badge.service";
 import { masteryService } from "./mastery.service";
 import { AppError } from "../middleware/error.middleware";
+import { findUserByAuthId } from "../utils/auth-helpers";
 
 export interface VerificationDto {
   id: string;
@@ -101,7 +102,7 @@ export class VerificationService {
   ): Promise<VerificationDto> {
     await connectToDatabase();
 
-    const user = await User.findOne({ clerkId: clerkUserId });
+    const user = await findUserByAuthId(clerkUserId);
     if (!user) throw new AppError("User not found", 404);
 
     if (!data.problemTitle || !data.problemTitle.trim()) {
@@ -184,7 +185,7 @@ export class VerificationService {
   ): Promise<AnswerSubmissionResultDto> {
     await connectToDatabase();
 
-    const user = await User.findOne({ clerkId: clerkUserId });
+    const user = await findUserByAuthId(clerkUserId);
     if (!user) throw new AppError("User not found", 404);
 
     const verification = await Verification.findOne({
@@ -322,7 +323,7 @@ export class VerificationService {
   public async getUserVerifications(clerkUserId: string): Promise<VerificationDto[]> {
     await connectToDatabase();
 
-    const user = await User.findOne({ clerkId: clerkUserId });
+    const user = await findUserByAuthId(clerkUserId);
     if (!user) return [];
 
     const verifications = await Verification.find({ userId: user._id }).sort({ createdAt: -1 });
@@ -338,7 +339,7 @@ export class VerificationService {
   ): Promise<VerificationDto> {
     await connectToDatabase();
 
-    const user = await User.findOne({ clerkId: clerkUserId });
+    const user = await findUserByAuthId(clerkUserId);
     if (!user) throw new AppError("User not found", 404);
 
     const verification = await Verification.findOne({

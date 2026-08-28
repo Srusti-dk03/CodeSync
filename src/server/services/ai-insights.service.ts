@@ -5,6 +5,7 @@ import AIInsight from "@/lib/db/models/AIInsight";
 import { analyticsService, AnalyticsSummaryDto } from "./analytics.service";
 import { geminiAdapter } from "../adapters/gemini.adapter";
 import { AppError } from "../middleware/error.middleware";
+import { findUserByAuthId } from "../utils/auth-helpers";
 
 export interface AIInsightDto {
   hasEnoughData: boolean;
@@ -23,7 +24,7 @@ export class AIInsightsService {
   public async getUserInsights(clerkUserId: string): Promise<AIInsightDto> {
     await connectToDatabase();
 
-    const user = await User.findOne({ clerkId: clerkUserId });
+    const user = await findUserByAuthId(clerkUserId);
     if (!user) throw new AppError("User not found", 404);
 
     const cached = await AIInsight.findOne({ userId: user._id });
@@ -55,7 +56,7 @@ export class AIInsightsService {
   public async refreshInsights(clerkUserId: string): Promise<AIInsightDto> {
     await connectToDatabase();
 
-    const user = await User.findOne({ clerkId: clerkUserId });
+    const user = await findUserByAuthId(clerkUserId);
     if (!user) throw new AppError("User not found", 404);
 
     const analytics = await analyticsService.getUserAnalytics(clerkUserId);

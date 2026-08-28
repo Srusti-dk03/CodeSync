@@ -6,6 +6,7 @@ import MasterySnapshot from "@/lib/db/models/MasterySnapshot";
 import TeamMember from "@/lib/db/models/TeamMember";
 import Team from "@/lib/db/models/Team";
 import { AppError } from "../middleware/error.middleware";
+import { findUserByAuthId } from "../utils/auth-helpers";
 
 export interface LeaderboardEntryDto {
   rank: number;
@@ -84,7 +85,7 @@ export class LeaderboardService {
       return {
         rank: 0,
         userId: uid,
-        clerkUserId: p.clerkUserId,
+        clerkUserId: u?.supabaseUserId || u?.clerkId || p.supabaseUserId || p.clerkUserId || uid,
         name: u ? u.name : p.username,
         profileImage: u ? u.profileImage || "" : "",
         leetcodeUsername: p.username,
@@ -162,7 +163,7 @@ export class LeaderboardService {
   ): Promise<LeaderboardEntryDto[]> {
     await connectToDatabase();
 
-    const requester = await User.findOne({ clerkId: clerkUserId });
+    const requester = await findUserByAuthId(clerkUserId);
     if (!requester) throw new AppError("User not found", 404);
 
     const team = await Team.findById(teamId);
@@ -214,7 +215,7 @@ export class LeaderboardService {
         return {
           rank: 0,
           userId: uid,
-          clerkUserId: u.clerkId,
+          clerkUserId: u.supabaseUserId || u.clerkId || uid,
           name: u.name,
           profileImage: u.profileImage || "",
           leetcodeUsername: u.leetcodeUsername || p?.username || "Not Connected",

@@ -1,7 +1,7 @@
 import dotenv from "dotenv";
 import path from "path";
 
-// Load environment variables from .env.local if present
+// Load environment variables from .env.local if present, then .env
 dotenv.config({ path: path.resolve(process.cwd(), ".env.local") });
 dotenv.config({ path: path.resolve(process.cwd(), ".env") });
 
@@ -9,8 +9,9 @@ export const config = {
   port: parseInt(process.env.PORT || "5000", 10),
   nodeEnv: process.env.NODE_ENV || "development",
   mongoUri: process.env.MONGODB_URI || "mongodb://localhost:27017/codesync",
-  clerkSecretKey: process.env.CLERK_SECRET_KEY || "",
-  clerkPublishableKey: process.env.NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY || "",
+  supabaseUrl: process.env.NEXT_PUBLIC_SUPABASE_URL || process.env.SUPABASE_URL || "",
+  supabaseAnonKey: process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || process.env.SUPABASE_ANON_KEY || "",
+  supabaseServiceRoleKey: process.env.SUPABASE_SERVICE_ROLE_KEY || "",
   clientUrl: process.env.CLIENT_URL || "http://localhost:3000",
   apiRateLimitWindowMs: parseInt(process.env.API_RATE_LIMIT_WINDOW_MS || "900000", 10),
   apiRateLimitMax: parseInt(process.env.API_RATE_LIMIT_MAX || "300", 10),
@@ -21,7 +22,10 @@ export const config = {
 export function validateEnv(): void {
   const missingSecrets: string[] = [];
 
-  if (!config.clerkSecretKey) missingSecrets.push("CLERK_SECRET_KEY");
+  if (!config.supabaseUrl) missingSecrets.push("NEXT_PUBLIC_SUPABASE_URL");
+  if (!config.supabaseAnonKey && !config.supabaseServiceRoleKey) {
+    missingSecrets.push("NEXT_PUBLIC_SUPABASE_ANON_KEY");
+  }
   if (!config.mongoUri) missingSecrets.push("MONGODB_URI");
   if (!config.geminiApiKey) missingSecrets.push("GEMINI_API_KEY");
 

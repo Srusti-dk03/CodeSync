@@ -25,7 +25,8 @@ export interface ILeetCodeVerificationSession {
 }
 
 export interface ILeetCodeProfileDocument extends Document {
-  clerkUserId: string;
+  supabaseUserId?: string;
+  clerkUserId?: string;
   userId: mongoose.Types.ObjectId;
   username: string;
   ranking: number;
@@ -75,10 +76,14 @@ export interface ILeetCodeProfileDocument extends Document {
 
 const LeetCodeProfileSchema: Schema<ILeetCodeProfileDocument> = new Schema(
   {
+    supabaseUserId: {
+      type: String,
+      sparse: true,
+      index: true,
+    },
     clerkUserId: {
       type: String,
-      required: true,
-      unique: true,
+      sparse: true,
       index: true,
     },
     userId: {

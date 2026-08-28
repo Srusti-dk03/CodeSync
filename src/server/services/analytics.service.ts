@@ -6,6 +6,7 @@ import Verification from "@/lib/db/models/Verification";
 import MasterySnapshot from "@/lib/db/models/MasterySnapshot";
 import ChallengeParticipant from "@/lib/db/models/ChallengeParticipant";
 import { AppError } from "../middleware/error.middleware";
+import { findUserByAuthId } from "../utils/auth-helpers";
 
 export interface TopicDistributionDto {
   topic: string;
@@ -50,7 +51,7 @@ export class AnalyticsService {
   public async getUserAnalytics(clerkUserId: string): Promise<AnalyticsSummaryDto> {
     await connectToDatabase();
 
-    const user = await User.findOne({ clerkId: clerkUserId });
+    const user = await findUserByAuthId(clerkUserId);
     if (!user) throw new AppError("User not found", 404);
 
     // LeetCode Profile

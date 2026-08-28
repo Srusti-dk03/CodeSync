@@ -1,8 +1,8 @@
 import mongoose from "mongoose";
 import { connectToDatabase } from "@/lib/db/mongodb";
-import User from "@/lib/db/models/User";
 import Notification, { INotificationDocument } from "@/lib/db/models/Notification";
 import { AppError } from "../middleware/error.middleware";
+import { findUserByAuthId } from "../utils/auth-helpers";
 
 export interface NotificationDto {
   id: string;
@@ -43,7 +43,7 @@ export class NotificationService {
     try {
       await connectToDatabase();
 
-      const user = await User.findOne({ clerkId: clerkUserId });
+      const user = await findUserByAuthId(clerkUserId);
       if (!user) return { unreadCount: 0, notifications: [] };
 
       const unreadCount = await Notification.countDocuments({
@@ -81,7 +81,7 @@ export class NotificationService {
   ): Promise<boolean> {
     await connectToDatabase();
 
-    const user = await User.findOne({ clerkId: clerkUserId });
+    const user = await findUserByAuthId(clerkUserId);
     if (!user) throw new AppError("User not found", 404);
 
     await Notification.updateOne(
@@ -98,7 +98,7 @@ export class NotificationService {
   public async markAllAsRead(clerkUserId: string): Promise<boolean> {
     await connectToDatabase();
 
-    const user = await User.findOne({ clerkId: clerkUserId });
+    const user = await findUserByAuthId(clerkUserId);
     if (!user) throw new AppError("User not found", 404);
 
     await Notification.updateMany(

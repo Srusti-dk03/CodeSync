@@ -5,7 +5,8 @@ import { UpdateUserProfileInput } from "../validation/user.validation";
 
 export interface UserResponseDto {
   id: string;
-  clerkUserId: string;
+  supabaseUserId: string;
+  clerkUserId: string; // Retained as an alias to avoid breaking frontend/leaderboard callers
   name: string;
   email: string;
   profileImage: string;
@@ -15,9 +16,11 @@ export interface UserResponseDto {
 }
 
 export function formatUserResponse(user: IUserDocument): UserResponseDto {
+  const authId = user.supabaseUserId || user.clerkId || user._id.toString();
   return {
     id: user._id.toString(),
-    clerkUserId: user.clerkId,
+    supabaseUserId: user.supabaseUserId || authId,
+    clerkUserId: authId,
     name: user.name,
     email: user.email,
     profileImage: user.profileImage || "",
@@ -29,39 +32,69 @@ export function formatUserResponse(user: IUserDocument): UserResponseDto {
 
 export class UserService {
   /**
-   * Find existing user by Clerk User ID or create initial user record if first access.
+   * Find existing user by Supabase Auth ID, legacy Clerk ID, or email;
+   * or create initial user record if first access.
    */
-  public async getOrCreateUserByClerkId(
-    clerkUserId: string,
+  public async getOrCreateUserByAuthId(
+    authId: string,
     fallbackEmail: string = "",
-    fallbackName: string = "Developer"
+    fallbackName: string = "Developer",
+    profileImage: string = ""
   ): Promise<UserResponseDto> {
     try {
       await connectToDatabase();
 
-      let user = await User.findOne({ clerkId: clerkUserId });
+      const normalizedEmail = (fallbackEmail || "").toLowerCase().trim();
+
+      // 1. Try finding by Supabase User ID, legacy Clerk ID, or matching email
+      let user = await User.findOne({
+        $or: [
+          { supabaseUserId: authId },
+          { clerkId: authId },
+          ...(normalizedEmail ? [{ email: normalizedEmail }] : []),
+        ],
+      });
 
       if (!user) {
         user = await User.create({
-          clerkId: clerkUserId,
-          email: fallbackEmail || `${clerkUserId}@placeholder.codesync`,
+          supabaseUserId: authId,
+          email: normalizedEmail || `${authId}@placeholder.codesync`,
           name: fallbackName,
-          profileImage: "",
+          profileImage: profileImage || "",
         });
+      } else {
+        // Link supabaseUserId and update profile info if needed
+        let modified = false;
+        if (!user.supabaseUserId) {
+          user.supabaseUserId = authId;
+          modified = true;
+        }
+        if (profileImage && !user.profileImage) {
+          user.profileImage = profileImage;
+          modified = true;
+        }
+        if (fallbackName && (!user.name || user.name === "Developer")) {
+          user.name = fallbackName;
+          modified = true;
+        }
+        if (modified) {
+          await user.save();
+        }
       }
 
       return formatUserResponse(user);
     } catch (err) {
       console.warn(
-        "MongoDB connection unavailable in getOrCreateUserByClerkId, using fallback user object:",
+        "MongoDB connection unavailable in getOrCreateUserByAuthId, using fallback user object:",
         err instanceof Error ? err.message : err
       );
       return {
-        id: `temp_${clerkUserId}`,
-        clerkUserId,
+        id: `temp_${authId}`,
+        supabaseUserId: authId,
+        clerkUserId: authId,
         name: fallbackName,
-        email: fallbackEmail || `${clerkUserId}@placeholder.codesync`,
-        profileImage: "",
+        email: fallbackEmail || `${authId}@placeholder.codesync`,
+        profileImage: profileImage || "",
         createdAt: new Date().toISOString(),
         updatedAt: new Date().toISOString(),
       };
@@ -69,12 +102,15 @@ export class UserService {
   }
 
   /**
-   * Fetch user profile by Clerk User ID.
+   * Fetch user profile by Supabase or legacy Auth ID.
    */
-  public async getUserByClerkId(clerkUserId: string): Promise<UserResponseDto> {
+  public async getUserByAuthId(authId: string): Promise<UserResponseDto> {
     await connectToDatabase();
 
-    const user = await User.findOne({ clerkId: clerkUserId });
+    const user = await User.findOne({
+      $or: [{ supabaseUserId: authId }, { clerkId: authId }],
+    });
+
     if (!user) {
       throw new AppError("User profile not found", 404);
     }
@@ -86,7 +122,7 @@ export class UserService {
    * Update authenticated user profile fields.
    */
   public async updateUserProfile(
-    clerkUserId: string,
+    authId: string,
     updateData: UpdateUserProfileInput
   ): Promise<UserResponseDto> {
     await connectToDatabase();
@@ -101,7 +137,7 @@ export class UserService {
     }
 
     const updatedUser = await User.findOneAndUpdate(
-      { clerkId: clerkUserId },
+      { $or: [{ supabaseUserId: authId }, { clerkId: authId }] },
       { $set: updateFields },
       { new: true, runValidators: true }
     );
@@ -111,6 +147,19 @@ export class UserService {
     }
 
     return formatUserResponse(updatedUser);
+  }
+
+  // Backwards compatibility delegates
+  public async getOrCreateUserByClerkId(
+    clerkUserId: string,
+    fallbackEmail: string = "",
+    fallbackName: string = "Developer"
+  ): Promise<UserResponseDto> {
+    return this.getOrCreateUserByAuthId(clerkUserId, fallbackEmail, fallbackName);
+  }
+
+  public async getUserByClerkId(clerkUserId: string): Promise<UserResponseDto> {
+    return this.getUserByAuthId(clerkUserId);
   }
 }
 

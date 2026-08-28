@@ -5,6 +5,7 @@ import Team, { ITeamDocument } from "@/lib/db/models/Team";
 import TeamMember, { ITeamMemberDocument } from "@/lib/db/models/TeamMember";
 import LeetCodeProfile from "@/lib/db/models/LeetCodeProfile";
 import { AppError } from "../middleware/error.middleware";
+import { findUserByAuthId } from "../utils/auth-helpers";
 
 export interface TeamMemberDto {
   userId: string;
@@ -69,7 +70,7 @@ export class TeamService {
   ): Promise<TeamDto> {
     await connectToDatabase();
 
-    const user = await User.findOne({ clerkId: clerkUserId });
+    const user = await findUserByAuthId(clerkUserId);
     if (!user) {
       throw new AppError("User not found", 404);
     }
@@ -136,7 +137,7 @@ export class TeamService {
   ): Promise<TeamDto> {
     await connectToDatabase();
 
-    const user = await User.findOne({ clerkId: clerkUserId });
+    const user = await findUserByAuthId(clerkUserId);
     if (!user) {
       throw new AppError("User not found", 404);
     }
@@ -175,7 +176,7 @@ export class TeamService {
   ): Promise<TeamDto> {
     await connectToDatabase();
 
-    const user = await User.findOne({ clerkId: clerkUserId });
+    const user = await findUserByAuthId(clerkUserId);
     if (!user) {
       throw new AppError("User not found", 404);
     }
@@ -211,12 +212,12 @@ export class TeamService {
    * NEVER returns PRIVATE teams.
    */
   public async getPublicTeams(
-    clerkUserId: string,
+    clerkUserId?: string,
     search?: string
   ): Promise<TeamDto[]> {
     await connectToDatabase();
 
-    const user = await User.findOne({ clerkId: clerkUserId });
+    const user = clerkUserId ? await findUserByAuthId(clerkUserId) : null;
     const userDbId = user?._id;
 
     // Strict Backend Filter: ONLY PUBLIC TEAMS
@@ -298,7 +299,7 @@ export class TeamService {
   public async getUserTeams(clerkUserId: string): Promise<TeamDto[]> {
     await connectToDatabase();
 
-    const user = await User.findOne({ clerkId: clerkUserId });
+    const user = await findUserByAuthId(clerkUserId);
     if (!user) return [];
 
     const memberships = await TeamMember.find({ userId: user._id });
@@ -370,7 +371,7 @@ export class TeamService {
   ): Promise<TeamDto> {
     await connectToDatabase();
 
-    const user = await User.findOne({ clerkId: clerkUserId });
+    const user = await findUserByAuthId(clerkUserId);
     if (!user) {
       throw new AppError("User not found", 404);
     }
@@ -427,7 +428,7 @@ export class TeamService {
 
         return {
           userId: u._id.toString(),
-          clerkUserId: u.clerkId,
+          clerkUserId: u.supabaseUserId || u.clerkId || u._id.toString(),
           name: u.name,
           email: u.email,
           profileImage: u.profileImage || "",
@@ -472,7 +473,7 @@ export class TeamService {
   public async leaveTeam(clerkUserId: string, teamId: string): Promise<boolean> {
     await connectToDatabase();
 
-    const user = await User.findOne({ clerkId: clerkUserId });
+    const user = await findUserByAuthId(clerkUserId);
     if (!user) throw new AppError("User not found", 404);
 
     const team = await Team.findById(teamId);
@@ -514,7 +515,7 @@ export class TeamService {
   ): Promise<boolean> {
     await connectToDatabase();
 
-    const requester = await User.findOne({ clerkId: clerkUserId });
+    const requester = await findUserByAuthId(clerkUserId);
     if (!requester) throw new AppError("User not found", 404);
 
     const team = await Team.findById(teamId);
@@ -546,7 +547,7 @@ export class TeamService {
   ): Promise<TeamDto> {
     await connectToDatabase();
 
-    const requester = await User.findOne({ clerkId: clerkUserId });
+    const requester = await findUserByAuthId(clerkUserId);
     if (!requester) throw new AppError("User not found", 404);
 
     const team = await Team.findById(teamId);
@@ -577,7 +578,7 @@ export class TeamService {
   ): Promise<{ inviteCode: string }> {
     await connectToDatabase();
 
-    const requester = await User.findOne({ clerkId: clerkUserId });
+    const requester = await findUserByAuthId(clerkUserId);
     if (!requester) throw new AppError("User not found", 404);
 
     const team = await Team.findById(teamId);
