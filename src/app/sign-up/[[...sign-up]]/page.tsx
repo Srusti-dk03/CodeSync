@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, Suspense } from "react";
+import { useState, useEffect, Suspense } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
@@ -22,11 +22,66 @@ function SignUpForm() {
   const [error, setError] = useState<string | null>(null);
   const [emailConfirmationSent, setEmailConfirmationSent] = useState(false);
 
+  // Resend verification email states
+  const [resendLoading, setResendLoading] = useState(false);
+  const [resendCooldown, setResendCooldown] = useState(0);
+  const [resendSuccess, setResendSuccess] = useState<string | null>(null);
+  const [resendError, setResendError] = useState<string | null>(null);
+
   const router = useRouter();
   const searchParams = useSearchParams();
   const redirectTo = searchParams.get("redirectTo") || "/app";
 
   const supabase = createClient();
+
+  // Cooldown countdown timer
+  useEffect(() => {
+    if (resendCooldown <= 0) return;
+    const timer = setInterval(() => {
+      setResendCooldown((prev) => (prev > 1 ? prev - 1 : 0));
+    }, 1000);
+    return () => clearInterval(timer);
+  }, [resendCooldown]);
+
+  const handleResendVerification = async () => {
+    if (resendCooldown > 0 || resendLoading || !email.trim()) return;
+
+    try {
+      setResendLoading(true);
+      setResendError(null);
+      setResendSuccess(null);
+
+      const callbackUrl = getSiteUrl(`/auth/callback?next=${encodeURIComponent(redirectTo)}`);
+
+      const { error: resendErr } = await supabase.auth.resend({
+        type: "signup",
+        email: email.trim(),
+        options: {
+          emailRedirectTo: callbackUrl,
+        },
+      });
+
+      if (resendErr) {
+        const msg = resendErr.message.toLowerCase();
+        if (msg.includes("already confirmed") || msg.includes("already verified")) {
+          setResendError("Your email is already verified. Please sign in.");
+        } else if (msg.includes("rate limit") || msg.includes("once every") || msg.includes("security purposes")) {
+          setResendError("Please wait before requesting another verification email.");
+          setResendCooldown(60);
+        } else {
+          setResendError("Couldn't send the verification email. Please try again.");
+        }
+        return;
+      }
+
+      setResendSuccess("Verification email sent! Check your inbox for the new link.");
+      setResendCooldown(60);
+    } catch {
+      setResendError("An unexpected error occurred while sending verification email.");
+    } finally {
+      setResendLoading(false);
+    }
+  };
 
   const handleSignUp = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -117,17 +172,70 @@ function SignUpForm() {
         <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-emerald-100 dark:bg-emerald-950/60 text-emerald-600 dark:text-emerald-400">
           <CheckCircle2 className="h-6 w-6" />
         </div>
-        <CardTitle className="text-xl font-bold tracking-tight text-slate-900 dark:text-slate-100">
-          Check your email
-        </CardTitle>
-        <CardDescription className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
-          We sent a verification link to <strong className="text-slate-900 dark:text-slate-200">{email}</strong>.
-          Please click the link in your email to activate your account and access CodeSync.
-        </CardDescription>
-        <div className="pt-3">
-          <Button asChild variant="outline" size="sm" className="text-xs h-9 w-full">
-            <Link href="/sign-in">Return to Sign In</Link>
+
+        <div className="space-y-1">
+          <CardTitle className="text-xl font-bold tracking-tight text-slate-900 dark:text-slate-100">
+            Check your email
+          </CardTitle>
+          <CardDescription className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
+            We&apos;ve sent a verification link to:
+          </CardDescription>
+          <p className="text-xs font-semibold text-slate-900 dark:text-slate-100 py-0.5">
+            {email}
+          </p>
+          <p className="text-xs text-slate-500 dark:text-slate-400">
+            Please verify your email to continue using CodeSync.
+          </p>
+        </div>
+
+        {/* Resend Status Notifications */}
+        {resendSuccess && (
+          <div className="flex items-start gap-2 p-2.5 rounded-lg bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-900 text-xs text-emerald-700 dark:text-emerald-300 text-left">
+            <CheckCircle2 className="h-4 w-4 shrink-0 mt-0.5 text-emerald-600 dark:text-emerald-400" />
+            <p className="leading-snug">{resendSuccess}</p>
+          </div>
+        )}
+
+        {resendError && (
+          <div className="flex items-start gap-2 p-2.5 rounded-lg bg-red-50 dark:bg-red-950/40 border border-red-200 dark:border-red-900 text-xs text-red-700 dark:text-red-300 text-left">
+            <AlertCircle className="h-4 w-4 shrink-0 mt-0.5" />
+            <p className="leading-snug">{resendError}</p>
+          </div>
+        )}
+
+        <div className="pt-1 space-y-2.5">
+          <Button
+            type="button"
+            variant="outline"
+            onClick={handleResendVerification}
+            disabled={resendLoading || resendCooldown > 0}
+            className="w-full text-xs h-9 font-medium"
+          >
+            {resendLoading ? (
+              <>
+                <Loader2 className="mr-2 h-3.5 w-3.5 animate-spin" />
+                Sending...
+              </>
+            ) : resendCooldown > 0 ? (
+              `Resend available in ${resendCooldown}s`
+            ) : (
+              "Resend verification email"
+            )}
           </Button>
+
+          <p className="text-[11px] text-slate-400 dark:text-slate-500">
+            Didn&apos;t receive it? Check spam or junk mail.
+          </p>
+        </div>
+
+        <div className="border-t border-slate-100 dark:border-slate-800 pt-3 flex items-center justify-between text-xs">
+          <span className="text-slate-500 dark:text-slate-400">Already verified?</span>
+          <Link
+            href="/sign-in"
+            className="font-semibold text-blue-600 hover:text-blue-700 dark:text-blue-400 dark:hover:text-blue-300"
+          >
+            Continue to Sign In →
+          </Link>
         </div>
       </Card>
     );

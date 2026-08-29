@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, use, Suspense } from "react";
+import { useState, useEffect, use, Suspense } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
@@ -20,6 +20,13 @@ function SignInForm() {
   const [googleLoading, setGoogleLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
+  // Unconfirmed email resend states
+  const [unconfirmedEmail, setUnconfirmedEmail] = useState<string | null>(null);
+  const [resendLoading, setResendLoading] = useState(false);
+  const [resendCooldown, setResendCooldown] = useState(0);
+  const [resendSuccess, setResendSuccess] = useState<string | null>(null);
+  const [resendError, setResendError] = useState<string | null>(null);
+
   const router = useRouter();
   const searchParams = useSearchParams();
   const redirectTo = searchParams.get("redirectTo") || "/app";
@@ -27,6 +34,57 @@ function SignInForm() {
   const message = searchParams.get("message");
 
   const supabase = createClient();
+
+  // Cooldown countdown timer
+  useEffect(() => {
+    if (resendCooldown <= 0) return;
+    const timer = setInterval(() => {
+      setResendCooldown((prev) => (prev > 1 ? prev - 1 : 0));
+    }, 1000);
+    return () => clearInterval(timer);
+  }, [resendCooldown]);
+
+  const handleResendVerification = async () => {
+    const targetEmail = unconfirmedEmail || email.trim();
+    if (resendCooldown > 0 || resendLoading || !targetEmail) return;
+
+    try {
+      setResendLoading(true);
+      setResendError(null);
+      setResendSuccess(null);
+
+      const callbackUrl = getSiteUrl(`/auth/callback?next=${encodeURIComponent(redirectTo)}`);
+
+      const { error: resendErr } = await supabase.auth.resend({
+        type: "signup",
+        email: targetEmail,
+        options: {
+          emailRedirectTo: callbackUrl,
+        },
+      });
+
+      if (resendErr) {
+        const msg = resendErr.message.toLowerCase();
+        if (msg.includes("already confirmed") || msg.includes("already verified")) {
+          setResendError("Your email is already verified. Please try signing in again.");
+          setUnconfirmedEmail(null);
+        } else if (msg.includes("rate limit") || msg.includes("once every") || msg.includes("security purposes")) {
+          setResendError("Please wait before requesting another verification email.");
+          setResendCooldown(60);
+        } else {
+          setResendError("Couldn't send the verification email. Please try again.");
+        }
+        return;
+      }
+
+      setResendSuccess("Verification email sent! Check your inbox for the new link.");
+      setResendCooldown(60);
+    } catch {
+      setResendError("An unexpected error occurred while sending verification email.");
+    } finally {
+      setResendLoading(false);
+    }
+  };
 
   const handleEmailSignIn = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -38,6 +96,9 @@ function SignInForm() {
     try {
       setLoading(true);
       setError(null);
+      setUnconfirmedEmail(null);
+      setResendSuccess(null);
+      setResendError(null);
 
       const { data, error: authError } = await supabase.auth.signInWithPassword({
         email: email.trim(),
@@ -48,7 +109,8 @@ function SignInForm() {
         if (authError.message.includes("Invalid login credentials")) {
           setError("Invalid email or password. Please double-check your credentials.");
         } else if (authError.message.includes("Email not confirmed")) {
-          setError("Your email address has not been confirmed yet. Please check your inbox for the confirmation email.");
+          setUnconfirmedEmail(email.trim());
+          setError(null);
         } else {
           setError(authError.message);
         }
@@ -118,6 +180,55 @@ function SignInForm() {
           <div className="flex items-start gap-2.5 p-3 rounded-lg bg-red-50 dark:bg-red-950/40 border border-red-200 dark:border-red-800/60 text-xs text-red-700 dark:text-red-300 animate-in fade-in duration-200">
             <AlertCircle className="h-4 w-4 shrink-0 mt-0.5" />
             <p className="leading-relaxed">{error || urlError}</p>
+          </div>
+        )}
+
+        {/* Unconfirmed Email Resend Banner */}
+        {unconfirmedEmail && (
+          <div className="rounded-lg bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-900/60 p-3 space-y-2.5 text-xs animate-in fade-in duration-200">
+            <div className="flex items-start gap-2 text-amber-800 dark:text-amber-300">
+              <AlertCircle className="h-4 w-4 shrink-0 mt-0.5" />
+              <div>
+                <p className="font-semibold">Your email hasn&apos;t been verified yet.</p>
+                <p className="text-[11px] text-amber-700 dark:text-amber-400 mt-0.5">
+                  Please verify <span className="font-medium text-amber-900 dark:text-amber-200">{unconfirmedEmail}</span> to access your account.
+                </p>
+              </div>
+            </div>
+
+            {resendSuccess && (
+              <div className="flex items-start gap-2 p-2 rounded bg-emerald-100/80 dark:bg-emerald-950/60 text-emerald-800 dark:text-emerald-300 text-[11px]">
+                <CheckCircle2 className="h-3.5 w-3.5 shrink-0 mt-0.5 text-emerald-600 dark:text-emerald-400" />
+                <p>{resendSuccess}</p>
+              </div>
+            )}
+
+            {resendError && (
+              <div className="flex items-start gap-2 p-2 rounded bg-red-100/80 dark:bg-red-950/60 text-red-800 dark:text-red-300 text-[11px]">
+                <AlertCircle className="h-3.5 w-3.5 shrink-0 mt-0.5 text-red-600 dark:text-red-400" />
+                <p>{resendError}</p>
+              </div>
+            )}
+
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              onClick={handleResendVerification}
+              disabled={resendLoading || resendCooldown > 0}
+              className="w-full h-8 text-xs font-medium border-amber-300 dark:border-amber-800 bg-white dark:bg-slate-900 hover:bg-amber-100/50 dark:hover:bg-amber-950/60 text-amber-900 dark:text-amber-200"
+            >
+              {resendLoading ? (
+                <>
+                  <Loader2 className="mr-2 h-3.5 w-3.5 animate-spin" />
+                  Sending...
+                </>
+              ) : resendCooldown > 0 ? (
+                `Resend available in ${resendCooldown}s`
+              ) : (
+                "Resend verification email"
+              )}
+            </Button>
           </div>
         )}
 
