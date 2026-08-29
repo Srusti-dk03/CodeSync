@@ -84,3 +84,11 @@ export const verificationLimiter = createRateLimiter({
   message: "Verification polling rate limit exceeded. Please slow down your requests.",
 });
 
+// 5. Challenge Report Limiter: 10 reports per 10 minutes per user/IP
+export const reportLimiter = createRateLimiter({
+  windowMs: 10 * 60 * 1000,
+  max: 10,
+  message: "Too many challenge reports submitted. Please wait before submitting another report.",
+});
+
+

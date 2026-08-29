@@ -63,6 +63,27 @@ export class UserController {
       return next(error);
     }
   }
+
+  /**
+   * GET /api/users/public/:username
+   * Retrieve a developer's safe public profile (unauthenticated).
+   */
+  public async getPublicProfile(
+    req: AuthenticatedRequest,
+    res: Response,
+    next: NextFunction
+  ) {
+    try {
+      const rawUsername = Array.isArray(req.params.username)
+        ? req.params.username[0]
+        : req.params.username;
+      const { publicProfileService } = await import("../services/public-profile.service");
+      const profile = await publicProfileService.getPublicProfileByUsername(rawUsername || "");
+      return res.status(200).json(profile);
+    } catch (error) {
+      return next(error);
+    }
+  }
 }
 
 export const userController = new UserController();

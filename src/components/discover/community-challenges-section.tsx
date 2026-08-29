@@ -56,10 +56,11 @@ export function CommunityChallengesSection({
       // Search Filter
       if (search.trim()) {
         const query = search.toLowerCase().trim();
-        const titleMatch = c.title.toLowerCase().includes(query);
+        const titleMatch = c.title ? c.title.toLowerCase().includes(query) : false;
         const descMatch = c.description ? c.description.toLowerCase().includes(query) : false;
         const topicMatch = c.topic ? c.topic.toLowerCase().includes(query) : false;
-        return titleMatch || descMatch || topicMatch;
+        const creatorMatch = c.creatorName ? c.creatorName.toLowerCase().includes(query) : false;
+        return titleMatch || descMatch || topicMatch || creatorMatch;
       }
 
       return true;

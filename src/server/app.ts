@@ -15,6 +15,7 @@ import verificationRoutes from "./routes/verification.routes";
 import masteryRoutes from "./routes/mastery.routes";
 import analyticsRoutes from "./routes/analytics.routes";
 import insightsRoutes from "./routes/insights.routes";
+import adminRoutes from "./routes/admin.routes";
 import { apiLimiter } from "./middleware/rate-limit.middleware";
 import { optionalAuthMiddleware } from "./middleware/auth.middleware";
 import { errorHandler, AppError } from "./middleware/error.middleware";
@@ -69,6 +70,10 @@ export function createApp(): Express {
   // Register Routes
   app.use("/", healthRoutes);
   app.use("/api/users", userRoutes);
+  app.use("/api/public/users/:username", (req, res, next) => {
+    const { userController } = require("./controllers/user.controller");
+    return userController.getPublicProfile(req, res, next);
+  });
   app.use("/api/leetcode", leetcodeRoutes);
   app.use("/api/dashboard", dashboardRoutes);
   app.use("/api/teams", teamRoutes);
@@ -81,6 +86,7 @@ export function createApp(): Express {
   app.use("/api/mastery", masteryRoutes);
   app.use("/api/analytics", analyticsRoutes);
   app.use("/api/insights", insightsRoutes);
+  app.use("/api/admin", adminRoutes);
 
   // 404 Handler for undefined API routes
   app.use((req, res, next) => {

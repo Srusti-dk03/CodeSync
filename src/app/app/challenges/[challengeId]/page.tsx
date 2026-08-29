@@ -16,6 +16,8 @@ import {
   Users,
   CheckCircle2,
   AlertCircle,
+  AlertTriangle,
+  ShieldAlert,
   Loader2,
   LogOut,
   Target,
@@ -23,10 +25,12 @@ import {
   Trash2,
   User,
   Globe,
+  Flag,
 } from "lucide-react";
 import { api, ApiError } from "@/lib/api/client";
 import { ChallengeDto } from "@/server/services/challenge.service";
 import { CreateChallengeDialog } from "@/components/challenges/create-challenge-dialog";
+import { ReportChallengeDialog } from "@/components/challenges/report-challenge-dialog";
 
 export default function ChallengeDetailPage({
   params,
@@ -43,6 +47,7 @@ export default function ChallengeDetailPage({
   const [actionLoading, setActionLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [editOpen, setEditOpen] = useState(false);
+  const [reportOpen, setReportOpen] = useState(false);
 
   const loadChallenge = useCallback(async () => {
     try {
@@ -160,6 +165,48 @@ export default function ChallengeDetailPage({
         </Button>
       </div>
 
+      {/* Moderation Status Banner */}
+      {challenge.moderationStatus && challenge.moderationStatus !== "ACTIVE" && (
+        <div className="space-y-3">
+          {challenge.moderationStatus === "FLAGGED" && (
+            <div className="bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800/80 rounded-xl p-4 flex items-start gap-3 text-xs text-amber-800 dark:text-amber-300 shadow-2xs">
+              <AlertTriangle className="h-4 w-4 shrink-0 mt-0.5 text-amber-600 dark:text-amber-400" />
+              <div>
+                <h4 className="font-semibold text-amber-900 dark:text-amber-200">Under Moderator Review</h4>
+                <p className="mt-0.5 leading-relaxed text-amber-800/90 dark:text-amber-300/90">
+                  This public challenge has been flagged for review due to community reports. It remains accessible while being reviewed by platform moderators.
+                </p>
+              </div>
+            </div>
+          )}
+
+          {challenge.moderationStatus === "HIDDEN" && (
+            <div className="bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-xl p-4 flex items-start gap-3 text-xs text-slate-700 dark:text-slate-300 shadow-2xs">
+              <AlertCircle className="h-4 w-4 shrink-0 mt-0.5 text-slate-600 dark:text-slate-400" />
+              <div>
+                <h4 className="font-semibold text-slate-900 dark:text-slate-100">Challenge Temporarily Hidden</h4>
+                <p className="mt-0.5 leading-relaxed text-slate-600 dark:text-slate-400">
+                  This challenge is currently hidden from public discovery while under review. Existing participants can still view their progress.
+                  {challenge.isOwner && " You may edit this challenge to address guideline concerns."}
+                </p>
+              </div>
+            </div>
+          )}
+
+          {challenge.moderationStatus === "REMOVED" && (
+            <div className="bg-red-50 dark:bg-red-950/40 border border-red-200 dark:border-red-800/80 rounded-xl p-4 flex items-start gap-3 text-xs text-red-700 dark:text-red-300 shadow-2xs">
+              <ShieldAlert className="h-4 w-4 shrink-0 mt-0.5 text-red-600 dark:text-red-400" />
+              <div>
+                <h4 className="font-semibold text-red-900 dark:text-red-200">Challenge Removed</h4>
+                <p className="mt-0.5 leading-relaxed text-red-800/90 dark:text-red-300/90">
+                  This challenge has been permanently removed by platform moderators for violating community guidelines. New participants cannot join.
+                </p>
+              </div>
+            </div>
+          )}
+        </div>
+      )}
+
       {/* Header Card */}
       <Card className="border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900">
         <CardHeader className="p-5 sm:p-6">
@@ -193,6 +240,22 @@ export default function ChallengeDetailPage({
                 <Badge variant="accent" className="text-[10px]">
                   {challenge.points} Max Points
                 </Badge>
+
+                {challenge.moderationStatus && challenge.moderationStatus !== "ACTIVE" && (
+                  challenge.moderationStatus === "FLAGGED" ? (
+                    <Badge variant="outline" className="bg-amber-50 dark:bg-amber-950/40 text-amber-700 dark:text-amber-300 border-amber-300 dark:border-amber-700 text-[10px]">
+                      Needs Review
+                    </Badge>
+                  ) : challenge.moderationStatus === "HIDDEN" ? (
+                    <Badge variant="outline" className="bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 border-slate-300 dark:border-slate-700 text-[10px]">
+                      Hidden
+                    </Badge>
+                  ) : (
+                    <Badge variant="outline" className="bg-red-50 dark:bg-red-950/40 text-red-700 dark:text-red-300 border-red-300 dark:border-red-700 text-[10px]">
+                      Removed
+                    </Badge>
+                  )
+                )}
               </div>
 
               <h1 className="text-xl font-bold tracking-tight text-slate-900 dark:text-slate-100">
@@ -220,13 +283,13 @@ export default function ChallengeDetailPage({
 
             {/* Action Buttons */}
             <div className="shrink-0 flex items-center gap-2">
-              {(challenge.isOwner || user?.id === challenge.creatorId) && (
+              {(challenge.isOwner || user?.id === challenge.creatorId) ? (
                 <>
                   <Button
                     variant="outline"
                     size="sm"
                     onClick={() => setEditOpen(true)}
-                    disabled={actionLoading}
+                    disabled={actionLoading || challenge.moderationStatus === "REMOVED"}
                     className="gap-1.5 text-xs h-8"
                   >
                     <Pencil className="h-3 w-3" />
@@ -243,6 +306,18 @@ export default function ChallengeDetailPage({
                     Delete
                   </Button>
                 </>
+              ) : (
+                challenge.visibility === "PUBLIC" && (
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    onClick={() => setReportOpen(true)}
+                    className="gap-1.5 text-xs h-8 text-slate-600 dark:text-slate-400 hover:text-red-600 dark:hover:text-red-400 hover:bg-red-50 dark:hover:bg-red-950/40"
+                  >
+                    <Flag className="h-3 w-3" />
+                    Report
+                  </Button>
+                )
               )}
 
               {!userP ? (
@@ -250,7 +325,7 @@ export default function ChallengeDetailPage({
                   <Button
                     size="sm"
                     onClick={handleJoin}
-                    disabled={actionLoading}
+                    disabled={actionLoading || challenge.moderationStatus === "HIDDEN" || challenge.moderationStatus === "REMOVED"}
                     className="gap-2 text-xs h-8"
                   >
                     {actionLoading ? (
@@ -461,6 +536,17 @@ export default function ChallengeDetailPage({
         onOpenChange={setEditOpen}
         onSuccess={handleEditSuccess}
         initialChallenge={challenge}
+      />
+
+      <ReportChallengeDialog
+        open={reportOpen}
+        onOpenChange={setReportOpen}
+        challengeId={challenge.id}
+        challengeTitle={challenge.title}
+        onReportSubmitted={() => {
+          setReportOpen(false);
+          loadChallenge();
+        }}
       />
     </div>
   );

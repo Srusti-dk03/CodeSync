@@ -4,7 +4,12 @@ import { requireAuthMiddleware } from "../middleware/auth.middleware";
 
 const router = Router();
 
-// Protect all user routes with Clerk authentication
+// Public Developer Profile (Unauthenticated)
+router.get("/public/:username", (req, res, next) =>
+  userController.getPublicProfile(req, res, next)
+);
+
+// Protected User Routes (Require Authentication)
 router.get("/me", requireAuthMiddleware, (req, res, next) =>
   userController.getCurrentUser(req, res, next)
 );

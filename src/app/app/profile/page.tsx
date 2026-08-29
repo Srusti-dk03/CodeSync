@@ -27,6 +27,9 @@ import {
   Sparkles,
   Check,
   Clock,
+  Globe,
+  Copy,
+  Lock,
 } from "lucide-react";
 import { api, ApiError } from "@/lib/api/client";
 import type { UserResponseDto } from "@/server/services/user.service";
@@ -47,9 +50,16 @@ export default function ProfilePage() {
   // Edit Mode state
   const [isEditing, setIsEditing] = useState(false);
   const [nameInput, setNameInput] = useState("");
+  const [usernameInput, setUsernameInput] = useState("");
+  const [bioInput, setBioInput] = useState("");
+  const [visibilityInput, setVisibilityInput] = useState<"PUBLIC" | "PRIVATE">("PUBLIC");
+  const [githubInput, setGithubInput] = useState("");
+  const [linkedinInput, setLinkedinInput] = useState("");
+  const [websiteInput, setWebsiteInput] = useState("");
   const [saving, setSaving] = useState(false);
   const [saveSuccess, setSaveSuccess] = useState(false);
   const [saveError, setSaveError] = useState<string | null>(null);
+  const [linkCopied, setLinkCopied] = useState(false);
 
   useEffect(() => {
     async function loadData() {
@@ -65,8 +75,15 @@ export default function ProfilePage() {
         ]);
 
         if (userRes.status === "fulfilled") {
-          setProfile(userRes.value);
-          setNameInput(userRes.value.name || "");
+          const u = userRes.value;
+          setProfile(u);
+          setNameInput(u.name || "");
+          setUsernameInput(u.username || "");
+          setBioInput(u.bio || "");
+          setVisibilityInput(u.profileVisibility || "PUBLIC");
+          setGithubInput(u.githubUrl || "");
+          setLinkedinInput(u.linkedinUrl || "");
+          setWebsiteInput(u.websiteUrl || "");
         }
 
         if (lcRes.status === "fulfilled") {
@@ -112,7 +129,15 @@ export default function ProfilePage() {
       setSaveSuccess(false);
 
       const updated = await api.users.updateProfile(
-        { name: nameInput.trim() },
+        {
+          name: nameInput.trim(),
+          username: usernameInput.trim() || undefined,
+          bio: bioInput.trim(),
+          profileVisibility: visibilityInput,
+          githubUrl: githubInput.trim(),
+          linkedinUrl: linkedinInput.trim(),
+          websiteUrl: websiteInput.trim(),
+        },
         getToken
       );
 
@@ -131,6 +156,28 @@ export default function ProfilePage() {
     } finally {
       setSaving(false);
     }
+  };
+
+  const handleToggleVisibility = async (newVisibility: "PUBLIC" | "PRIVATE") => {
+    try {
+      setVisibilityInput(newVisibility);
+      const updated = await api.users.updateProfile(
+        { profileVisibility: newVisibility },
+        getToken
+      );
+      setProfile(updated);
+    } catch (err: unknown) {
+      alert(err instanceof Error ? err.message : "Failed to update visibility");
+    }
+  };
+
+  const handleCopyPublicLink = () => {
+    if (!profile?.username) return;
+    const origin = typeof window !== "undefined" ? window.location.origin : "";
+    const url = `${origin}/u/${profile.username}`;
+    navigator.clipboard.writeText(url);
+    setLinkCopied(true);
+    setTimeout(() => setLinkCopied(false), 3000);
   };
 
   if (loading) {
@@ -181,6 +228,9 @@ export default function ProfilePage() {
   }
 
   const displayName = profile?.name || clerkUser?.fullName || "Developer";
+  const username = profile?.username || "developer";
+  const bio = profile?.bio || "";
+  const profileVisibility = profile?.profileVisibility || "PUBLIC";
   const email = profile?.email || clerkUser?.primaryEmailAddress?.emailAddress || "N/A";
   const avatarUrl = profile?.profileImage || clerkUser?.imageUrl || "";
 
@@ -222,23 +272,41 @@ export default function ProfilePage() {
         <CardHeader className="p-5 sm:p-6 pb-4 border-b border-slate-100 dark:border-slate-800">
           <div className="flex items-center justify-between">
             <h2 className="text-base font-bold text-slate-900 dark:text-slate-100">
-              Profile
+              Private Profile Settings
             </h2>
 
             {!isEditing && (
-              <Button
-                variant="outline"
-                size="sm"
-                onClick={() => {
-                  setNameInput(displayName);
-                  setIsEditing(true);
-                  setSaveError(null);
-                }}
-                className="gap-1.5 text-xs h-8"
-              >
-                <Edit2 className="h-3.5 w-3.5" />
-                Edit Profile
-              </Button>
+              <div className="flex items-center gap-2">
+                <Button
+                  variant="outline"
+                  size="sm"
+                  asChild
+                  className="gap-1.5 text-xs h-8"
+                >
+                  <Link href={`/u/${username}`} target="_blank">
+                    <ExternalLink className="h-3.5 w-3.5" />
+                    View Public Profile
+                  </Link>
+                </Button>
+                <Button
+                  size="sm"
+                  onClick={() => {
+                    setNameInput(displayName);
+                    setUsernameInput(username);
+                    setBioInput(bio);
+                    setVisibilityInput(profileVisibility);
+                    setGithubInput(profile?.githubUrl || "");
+                    setLinkedinInput(profile?.linkedinUrl || "");
+                    setWebsiteInput(profile?.websiteUrl || "");
+                    setIsEditing(true);
+                    setSaveError(null);
+                  }}
+                  className="gap-1.5 text-xs h-8 bg-blue-600 hover:bg-blue-700 text-white"
+                >
+                  <Edit2 className="h-3.5 w-3.5" />
+                  Edit Profile
+                </Button>
+              </div>
             )}
           </div>
         </CardHeader>
@@ -246,23 +314,149 @@ export default function ProfilePage() {
         {isEditing ? (
           <form onSubmit={handleSaveProfile}>
             <CardContent className="space-y-4 p-5 sm:p-6">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div className="space-y-1.5">
+                  <label className="text-xs font-medium text-slate-700 dark:text-slate-300">
+                    Display Name
+                  </label>
+                  <Input
+                    value={nameInput}
+                    onChange={(e) => setNameInput(e.target.value)}
+                    placeholder="Enter your display name"
+                    disabled={saving}
+                    maxLength={100}
+                    className="h-9"
+                  />
+                </div>
+
+                <div className="space-y-1.5">
+                  <label className="text-xs font-medium text-slate-700 dark:text-slate-300">
+                    Public Username Slug (/u/{usernameInput || "username"})
+                  </label>
+                  <Input
+                    value={usernameInput}
+                    onChange={(e) => setUsernameInput(e.target.value)}
+                    placeholder="e.g. srusti_dk"
+                    disabled={saving}
+                    maxLength={30}
+                    className="h-9 font-mono text-xs"
+                  />
+                </div>
+              </div>
+
               <div className="space-y-1.5">
                 <label className="text-xs font-medium text-slate-700 dark:text-slate-300">
-                  Display Name
+                  Developer Bio (Max 200 chars)
                 </label>
                 <Input
-                  value={nameInput}
-                  onChange={(e) => setNameInput(e.target.value)}
-                  placeholder="Enter your display name"
+                  value={bioInput}
+                  onChange={(e) => setBioInput(e.target.value)}
+                  placeholder="Software engineer practicing DSA and system design..."
                   disabled={saving}
-                  maxLength={100}
+                  maxLength={200}
                   className="h-9"
                 />
               </div>
 
-              <div className="space-y-1.5">
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                <div className="space-y-1">
+                  <label className="text-[11px] font-medium text-slate-600 dark:text-slate-400">
+                    GitHub Profile URL
+                  </label>
+                  <Input
+                    value={githubInput}
+                    onChange={(e) => setGithubInput(e.target.value)}
+                    placeholder="https://github.com/..."
+                    disabled={saving}
+                    className="h-8 text-xs"
+                  />
+                </div>
+                <div className="space-y-1">
+                  <label className="text-[11px] font-medium text-slate-600 dark:text-slate-400">
+                    LinkedIn Profile URL
+                  </label>
+                  <Input
+                    value={linkedinInput}
+                    onChange={(e) => setLinkedinInput(e.target.value)}
+                    placeholder="https://linkedin.com/in/..."
+                    disabled={saving}
+                    className="h-8 text-xs"
+                  />
+                </div>
+                <div className="space-y-1">
+                  <label className="text-[11px] font-medium text-slate-600 dark:text-slate-400">
+                    Personal Website URL
+                  </label>
+                  <Input
+                    value={websiteInput}
+                    onChange={(e) => setWebsiteInput(e.target.value)}
+                    placeholder="https://..."
+                    disabled={saving}
+                    className="h-8 text-xs"
+                  />
+                </div>
+              </div>
+
+              <div className="space-y-1.5 pt-1">
+                <label className="text-xs font-medium text-slate-700 dark:text-slate-300">
+                  Profile Visibility
+                </label>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                  <div
+                    onClick={() => setVisibilityInput("PUBLIC")}
+                    className={`cursor-pointer rounded-lg border p-3 flex items-start gap-2.5 transition-colors ${
+                      visibilityInput === "PUBLIC"
+                        ? "border-blue-500 bg-blue-50/50 dark:bg-blue-950/20"
+                        : "border-slate-200 dark:border-slate-800 hover:bg-slate-50 dark:hover:bg-slate-800/40"
+                    }`}
+                  >
+                    <input
+                      type="radio"
+                      name="visibility"
+                      checked={visibilityInput === "PUBLIC"}
+                      onChange={() => setVisibilityInput("PUBLIC")}
+                      className="mt-0.5"
+                    />
+                    <div className="space-y-0.5">
+                      <span className="text-xs font-semibold text-slate-900 dark:text-slate-100">
+                        Public Profile
+                      </span>
+                      <p className="text-[11px] text-slate-500 dark:text-slate-400">
+                        Anyone with your link can view your coding stats, badges, and progress.
+                      </p>
+                    </div>
+                  </div>
+
+                  <div
+                    onClick={() => setVisibilityInput("PRIVATE")}
+                    className={`cursor-pointer rounded-lg border p-3 flex items-start gap-2.5 transition-colors ${
+                      visibilityInput === "PRIVATE"
+                        ? "border-blue-500 bg-blue-50/50 dark:bg-blue-950/20"
+                        : "border-slate-200 dark:border-slate-800 hover:bg-slate-50 dark:hover:bg-slate-800/40"
+                    }`}
+                  >
+                    <input
+                      type="radio"
+                      name="visibility"
+                      checked={visibilityInput === "PRIVATE"}
+                      onChange={() => setVisibilityInput("PRIVATE")}
+                      className="mt-0.5"
+                    />
+                    <div className="space-y-0.5">
+                      <span className="text-xs font-semibold text-slate-900 dark:text-slate-100">
+                        Private Profile
+                      </span>
+                      <p className="text-[11px] text-slate-500 dark:text-slate-400">
+                        Only you can see your coding statistics and achievements.
+                      </p>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div className="space-y-1.5 pt-1">
                 <label className="text-xs font-medium text-slate-500 dark:text-slate-400">
-                  Primary Email (Managed via Clerk)
+                  Primary Email (Private & Managed via Supabase / Clerk)
                 </label>
                 <Input
                   value={email}
@@ -309,21 +503,34 @@ export default function ProfilePage() {
               />
 
               <div className="space-y-1 min-w-0 flex-1">
-                <h1 className="text-xl font-bold tracking-tight text-slate-900 dark:text-slate-100 truncate">
-                  {displayName}
-                </h1>
+                <div className="flex items-center gap-2 flex-wrap">
+                  <h1 className="text-xl font-bold tracking-tight text-slate-900 dark:text-slate-100 truncate">
+                    {displayName}
+                  </h1>
+                  <span className="text-xs font-mono font-medium text-slate-500 dark:text-slate-400 bg-slate-100 dark:bg-slate-800 px-2 py-0.5 rounded">
+                    @{username}
+                  </span>
+                </div>
 
-                {lcUsername ? (
-                  <p className="text-xs font-mono font-medium text-slate-500 dark:text-slate-400">
-                    @{lcUsername}
+                {bio ? (
+                  <p className="text-xs text-slate-600 dark:text-slate-300 line-clamp-2">
+                    {bio}
                   </p>
-                ) : (
-                  <p className="text-xs text-slate-400 dark:text-slate-500 italic">
-                    LeetCode not connected
-                  </p>
-                )}
+                ) : null}
 
                 <div className="flex items-center gap-2 pt-1.5 flex-wrap">
+                  {profileVisibility === "PUBLIC" ? (
+                    <Badge variant="success" className="gap-1 py-0.5 px-2 text-[11px] font-semibold">
+                      <Globe className="h-3 w-3 text-emerald-600 dark:text-emerald-400" />
+                      Public Profile
+                    </Badge>
+                  ) : (
+                    <Badge variant="outline" className="gap-1 py-0.5 px-2 text-[11px] text-slate-600 dark:text-slate-400">
+                      <Lock className="h-3 w-3" />
+                      Private Profile
+                    </Badge>
+                  )}
+
                   {isVerified ? (
                     <Badge variant="success" className="gap-1 py-0.5 px-2 text-[11px] font-semibold">
                       <ShieldCheck className="h-3.5 w-3.5 text-emerald-600 dark:text-emerald-400" />
@@ -334,16 +541,7 @@ export default function ProfilePage() {
                       <Clock className="h-3.5 w-3.5" />
                       Pending Verification
                     </Badge>
-                  ) : (
-                    <Badge variant="outline" className="gap-1 py-0.5 px-2 text-[11px] text-slate-500">
-                      <Code2 className="h-3.5 w-3.5" />
-                      Not Connected
-                    </Badge>
-                  )}
-
-                  <Badge variant="outline" className="text-[10px] text-slate-500 dark:text-slate-400">
-                    Clerk Verified
-                  </Badge>
+                  ) : null}
                 </div>
               </div>
             </div>
@@ -357,6 +555,69 @@ export default function ProfilePage() {
           <span>Profile updated successfully!</span>
         </div>
       )}
+
+      {/* ==================================================== */}
+      {/* 2. PUBLIC PROFILE SHARING & VISIBILITY CONTROL CARD  */}
+      {/* ==================================================== */}
+      <Card className="border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-2xs">
+        <CardHeader className="p-5 pb-3">
+          <div className="flex items-center justify-between">
+            <CardTitle className="text-sm font-bold text-slate-900 dark:text-slate-100 flex items-center gap-2">
+              <Globe className="h-4 w-4 text-blue-600 dark:text-blue-400" />
+              Public Developer Portfolio Link
+            </CardTitle>
+            <Badge
+              variant={profileVisibility === "PUBLIC" ? "success" : "outline"}
+              className="text-[10px]"
+            >
+              {profileVisibility === "PUBLIC" ? "Live" : "Hidden"}
+            </Badge>
+          </div>
+          <CardDescription className="text-xs text-slate-500 dark:text-slate-400">
+            Share your verified coding portfolio with recruiters, peers, and the CodeSync community.
+          </CardDescription>
+        </CardHeader>
+
+        <CardContent className="p-5 pt-1 space-y-3">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-slate-50 dark:bg-slate-800/50 p-3.5 rounded-xl border border-slate-200 dark:border-slate-800">
+            <div className="space-y-0.5 min-w-0 flex-1">
+              <span className="text-[11px] font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider block">
+                Public URL
+              </span>
+              <p className="text-xs font-mono font-medium text-slate-900 dark:text-slate-100 truncate">
+                /u/{username}
+              </p>
+            </div>
+
+            <div className="flex items-center gap-2 shrink-0">
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={handleCopyPublicLink}
+                className="gap-1.5 text-xs h-8"
+              >
+                {linkCopied ? (
+                  <>
+                    <Check className="h-3.5 w-3.5 text-emerald-600" />
+                    Copied!
+                  </>
+                ) : (
+                  <>
+                    <Copy className="h-3.5 w-3.5" />
+                    Copy Link
+                  </>
+                )}
+              </Button>
+              <Button asChild size="sm" className="gap-1.5 text-xs h-8 bg-blue-600 hover:bg-blue-700 text-white">
+                <Link href={`/u/${username}`} target="_blank">
+                  <ExternalLink className="h-3.5 w-3.5" />
+                  Preview
+                </Link>
+              </Button>
+            </div>
+          </div>
+        </CardContent>
+      </Card>
 
       {/* ==================================================== */}
       {/* 2. 4-METRIC STATS OVERVIEW GRID                     */}

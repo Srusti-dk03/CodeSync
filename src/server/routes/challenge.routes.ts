@@ -1,6 +1,7 @@
 import { Router } from "express";
 import { challengeController } from "../controllers/challenge.controller";
 import { requireAuthMiddleware } from "../middleware/auth.middleware";
+import { reportLimiter } from "../middleware/rate-limit.middleware";
 
 const router = Router();
 
@@ -17,6 +18,9 @@ router.post("/:challengeId/join", (req, res, next) =>
 router.post("/:challengeId/leave", (req, res, next) =>
   challengeController.leaveChallenge(req, res, next)
 );
+router.post("/:challengeId/report", reportLimiter, (req, res, next) =>
+  challengeController.reportChallenge(req, res, next)
+);
 router.patch("/:challengeId", (req, res, next) =>
   challengeController.updateChallenge(req, res, next)
 );
@@ -25,3 +29,4 @@ router.delete("/:challengeId", (req, res, next) =>
 );
 
 export default router;
+

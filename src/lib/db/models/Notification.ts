@@ -6,6 +6,7 @@ export interface INotificationDocument extends Document {
     | "CHALLENGE_JOINED"
     | "CHALLENGE_COMPLETED"
     | "CHALLENGE_ENDING"
+    | "CHALLENGE_MODERATED"
     | "BADGE_EARNED"
     | "TEAM_JOINED"
     | "TEAM_UPDATE";
@@ -30,6 +31,7 @@ const NotificationSchema: Schema<INotificationDocument> = new Schema(
         "CHALLENGE_JOINED",
         "CHALLENGE_COMPLETED",
         "CHALLENGE_ENDING",
+        "CHALLENGE_MODERATED",
         "BADGE_EARNED",
         "TEAM_JOINED",
         "TEAM_UPDATE",

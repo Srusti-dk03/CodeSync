@@ -126,3 +126,42 @@ export async function optionalAuthMiddleware(
     return next();
   }
 }
+
+export async function requireAdminMiddleware(
+  req: AuthenticatedRequest,
+  res: Response,
+  next: NextFunction
+) {
+  try {
+    if (!req.user) {
+      await requireAuthMiddleware(req, res, (err) => {
+        if (err) return next(err);
+        verifyRole();
+      });
+    } else {
+      verifyRole();
+    }
+
+    function verifyRole() {
+      const user = req.user;
+      if (!user) {
+        return next(new AppError("Unauthorized: Authentication required", 401));
+      }
+
+      const role = user.role;
+      if (role === "ADMIN" || role === "MODERATOR") {
+        return next();
+      }
+
+      return next(
+        new AppError(
+          "Forbidden: Administrator or Moderator privileges required",
+          403
+        )
+      );
+    }
+  } catch (error) {
+    return next(new AppError("Forbidden: Authorization check failed", 403));
+  }
+}
+

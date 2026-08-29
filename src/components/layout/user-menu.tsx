@@ -88,6 +88,14 @@ export function UserMenu() {
               <User className="h-3.5 w-3.5 text-slate-400" />
               <span>Profile Settings</span>
             </Link>
+            <Link
+              href="/app/admin/challenges"
+              onClick={() => setOpen(false)}
+              className="flex items-center gap-2.5 px-3.5 py-2 text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800/60 hover:text-slate-900 dark:hover:text-slate-100 transition-colors"
+            >
+              <ShieldCheck className="h-3.5 w-3.5 text-blue-500" />
+              <span>Moderation Panel</span>
+            </Link>
           </div>
 
           {/* Sign Out Button */}

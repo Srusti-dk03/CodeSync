@@ -46,6 +46,10 @@ export interface ChallengeDto {
   visibility: "PERSONAL" | "TEAM" | "PUBLIC" | "PRIVATE" | string;
   targetMode?: "PROBLEMS" | "DAYS";
   consecutiveDays?: boolean;
+  moderationStatus?: "ACTIVE" | "FLAGGED" | "HIDDEN" | "REMOVED" | string;
+  flaggedReason?: string;
+  moderatorNote?: string;
+  reportCount?: number;
   participantCount: number;
   userParticipant?: {
     progress: number;
@@ -219,6 +223,8 @@ export class ChallengeService {
       points,
       status: start > new Date() ? "UPCOMING" : "ACTIVE",
       visibility: normalizedVisibility,
+      moderationStatus: "ACTIVE",
+      reportCount: 0,
     });
 
     // Automatically join the creator to the challenge
@@ -266,6 +272,14 @@ export class ChallengeService {
     // Server-side authorization: verify ownership!
     if (challenge.creatorId.toString() !== user._id.toString()) {
       throw new AppError("Forbidden: Only the challenge creator can edit this challenge", 403);
+    }
+
+    // Disallow editing permanently removed challenges
+    if (challenge.moderationStatus === "REMOVED") {
+      throw new AppError(
+        "This challenge has been removed by platform moderation and cannot be edited",
+        403
+      );
     }
 
     if (data.title !== undefined) {
@@ -375,40 +389,60 @@ export class ChallengeService {
   }
 
   /**
-   * List challenges accessible to user based on scope ("my" vs "community"), teamId, and status filter.
+   * List challenges accessible to user based on scope ("my" vs "community"), teamId, status filter, and search.
    */
   public async getChallenges(
     clerkUserId: string,
     filterStatus?: string,
     scope?: string,
-    teamId?: string
+    teamId?: string,
+    search?: string
   ): Promise<ChallengeDto[]> {
     await connectToDatabase();
 
-    const user = await findUserByAuthId(clerkUserId);
-    if (!user) return [];
+    let user = await findUserByAuthId(clerkUserId);
+    if (!user && clerkUserId) {
+      try {
+        const { userService } = await import("./user.service");
+        await userService.getOrCreateUserByAuthId(clerkUserId);
+        user = await findUserByAuthId(clerkUserId);
+      } catch {
+        // Fallback gracefully if provisioning encounters a transient issue
+      }
+    }
 
-    // 1. Determine user team memberships & participating challenge IDs
-    const userMemberships = await TeamMember.find({ userId: user._id });
-    const userTeamIds = userMemberships.map((m) => m.teamId);
+    const userId = user?._id;
 
-    const userParticipations = await ChallengeParticipant.find({ userId: user._id });
-    const userParticipatingChallengeIds = userParticipations.map((p) => p.challengeId);
+    // 1. Determine user team memberships & participating challenge IDs if user exists
+    let userTeamIds: mongoose.Types.ObjectId[] = [];
+    let userParticipatingChallengeIds: mongoose.Types.ObjectId[] = [];
 
-    // 2. Build MongoDB query strictly enforcing audience visibility
+    if (userId) {
+      const userMemberships = await TeamMember.find({ userId });
+      userTeamIds = userMemberships.map((m) => m.teamId);
+
+      const userParticipations = await ChallengeParticipant.find({ userId });
+      userParticipatingChallengeIds = userParticipations.map((p) => p.challengeId);
+    }
+
+    // 2. Build MongoDB query strictly enforcing audience visibility & moderation status
     let query: Record<string, unknown> = {};
 
     if (scope === "my") {
-      // My Challenges: challenges created by user OR challenges joined by user
+      if (!userId) return [];
+      // My Challenges: challenges created by user OR challenges joined by user (active/completed)
       query = {
         $or: [
-          { creatorId: user._id },
-          { _id: { $in: userParticipatingChallengeIds } },
+          { creatorId: userId },
+          { _id: { $in: userParticipatingChallengeIds }, moderationStatus: { $ne: "REMOVED" } },
         ],
       };
     } else if (scope === "community") {
-      // Community Challenges: strictly PUBLIC challenges
-      query = { visibility: "PUBLIC" };
+      // Community Challenges: strictly PUBLIC challenges that are not HIDDEN or REMOVED
+      query = {
+        visibility: "PUBLIC",
+        moderationStatus: { $nin: ["HIDDEN", "REMOVED"] },
+      };
     } else if (teamId) {
       // Team specific challenges
       const isMember = userTeamIds.some((tId) => tId.toString() === teamId);
@@ -416,30 +450,57 @@ export class ChallengeService {
       if (!isMember && (!team || team.visibility !== "PUBLIC")) {
         throw new AppError("Access denied: You are not a member of this team", 403);
       }
-      query = { teamId: new mongoose.Types.ObjectId(teamId) };
+      query = {
+        teamId: new mongoose.Types.ObjectId(teamId),
+        moderationStatus: { $ne: "REMOVED" },
+      };
     } else {
       // Default: All challenges visible to this user
+      const conditions: Record<string, unknown>[] = [
+        { visibility: "PUBLIC", moderationStatus: { $nin: ["HIDDEN", "REMOVED"] } },
+      ];
+      if (userId) {
+        conditions.push(
+          { creatorId: userId },
+          { _id: { $in: userParticipatingChallengeIds }, moderationStatus: { $ne: "REMOVED" } },
+          { visibility: "TEAM", teamId: { $in: userTeamIds }, moderationStatus: { $ne: "REMOVED" } }
+        );
+      }
+      query = { $or: conditions };
+    }
+
+    // Safe server-side search filter (title, description, topic)
+    if (search && search.trim()) {
+      const sanitized = search.trim().replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+      const searchRegex = { $regex: sanitized, $options: "i" };
       query = {
-        $or: [
-          { visibility: "PUBLIC" },
-          { creatorId: user._id },
-          { _id: { $in: userParticipatingChallengeIds } },
-          { visibility: "TEAM", teamId: { $in: userTeamIds } },
+        $and: [
+          query,
+          {
+            $or: [
+              { title: searchRegex },
+              { description: searchRegex },
+              { topic: searchRegex },
+            ],
+          },
         ],
       };
     }
 
     const challenges = await Challenge.find(query)
       .sort({ startDate: -1 })
+      .limit(200)
       .populate<{ creatorId: IUserDocument }>("creatorId")
       .populate<{ teamId: ITeamDocument }>("teamId");
 
     const challengeIds = challenges.map((c) => c._id);
 
     // Auto-evaluate current user's progress for participating active challenges
-    for (const c of challenges) {
-      if (userParticipatingChallengeIds.some((id) => id.toString() === c._id.toString())) {
-        await this.evaluateUserProgress(user._id, c._id);
+    if (userId) {
+      for (const c of challenges) {
+        if (userParticipatingChallengeIds.some((id) => id.toString() === c._id.toString())) {
+          await this.evaluateUserProgress(userId, c._id);
+        }
       }
     }
 
@@ -453,14 +514,14 @@ export class ChallengeService {
       const cParticipants = participants.filter(
         (p) => p.challengeId.toString() === c._id.toString()
       );
-      const userP = cParticipants.find(
-        (p) => p.userId.toString() === user._id.toString()
-      );
+      const userP = userId
+        ? cParticipants.find((p) => p.userId.toString() === userId.toString())
+        : undefined;
 
       const isCompletedByUser = userP?.completed === true;
-      const isOwner = c.creatorId && (c.creatorId as any)._id
-        ? (c.creatorId as any)._id.toString() === user._id.toString()
-        : c.creatorId?.toString() === user._id.toString();
+      const isOwner = userId && c.creatorId && (c.creatorId as any)._id
+        ? (c.creatorId as any)._id.toString() === userId.toString()
+        : userId && c.creatorId?.toString() === userId.toString();
 
       const computedStatus = isCompletedByUser ? "COMPLETED" : c.status;
 
@@ -481,7 +542,7 @@ export class ChallengeService {
         creatorId: creatorDoc?._id ? creatorDoc._id.toString() : c.creatorId?.toString() || "",
         creatorName: creatorDoc?.name || "Developer",
         creatorAvatar: creatorDoc?.profileImage || "",
-        isOwner,
+        isOwner: Boolean(isOwner),
         title: c.title,
         description: c.description,
         type: c.type,
@@ -497,6 +558,10 @@ export class ChallengeService {
         visibility: c.visibility,
         targetMode: c.targetMode,
         consecutiveDays: c.consecutiveDays,
+        moderationStatus: c.moderationStatus || "ACTIVE",
+        flaggedReason: isOwner ? c.flaggedReason : undefined,
+        moderatorNote: isOwner ? c.moderatorNote : undefined,
+        reportCount: isOwner ? c.reportCount : undefined,
         participantCount: cParticipants.length,
         userParticipant: userP
           ? {
@@ -522,7 +587,14 @@ export class ChallengeService {
   ): Promise<ChallengeDto> {
     await connectToDatabase();
 
-    const user = await findUserByAuthId(clerkUserId);
+    let user = await findUserByAuthId(clerkUserId);
+    if (!user && clerkUserId) {
+      try {
+        const { userService } = await import("./user.service");
+        await userService.getOrCreateUserByAuthId(clerkUserId);
+        user = await findUserByAuthId(clerkUserId);
+      } catch {}
+    }
     if (!user) throw new AppError("User not found", 404);
 
     const challenge = await Challenge.findById(challengeId)
@@ -536,14 +608,36 @@ export class ChallengeService {
       : challenge.creatorId?.toString();
     const isOwner = creatorIdStr === user._id.toString();
 
-    // Check Audience Authorization
+    // Check Audience Authorization & Moderation State
+    const { isUserAdminByEmail } = await import("./user.service");
+    const isAdmin =
+      user.role === "ADMIN" ||
+      user.role === "MODERATOR" ||
+      isUserAdminByEmail(user.email);
+
+    // If challenge is REMOVED: only creator and admin can view details
+    if (challenge.moderationStatus === "REMOVED" && !isOwner && !isAdmin) {
+      throw new AppError("This challenge has been removed by platform moderation", 404);
+    }
+
+    // If challenge is HIDDEN: only creator, existing participants, and admin can view details
+    if (challenge.moderationStatus === "HIDDEN" && !isOwner && !isAdmin) {
+      const isParticipant = await ChallengeParticipant.findOne({
+        challengeId: challenge._id,
+        userId: user._id,
+      });
+      if (!isParticipant) {
+        throw new AppError("This challenge is currently under moderation review", 404);
+      }
+    }
+
     const visibility = challenge.visibility;
     if (visibility === "PERSONAL" || visibility === "PRIVATE") {
       const isParticipant = await ChallengeParticipant.findOne({
         challengeId: challenge._id,
         userId: user._id,
       });
-      if (!isOwner && !isParticipant) {
+      if (!isOwner && !isParticipant && !isAdmin) {
         throw new AppError("Access denied: This is a private personal challenge", 403);
       }
     } else if (visibility === "TEAM" || challenge.teamId) {
@@ -553,7 +647,7 @@ export class ChallengeService {
           teamId: teamIdObj,
           userId: user._id,
         });
-        if (!membership && !isOwner) {
+        if (!membership && !isOwner && !isAdmin) {
           throw new AppError("Access denied: You must be a member of this team to view this challenge", 403);
         }
       }
@@ -620,6 +714,10 @@ export class ChallengeService {
       visibility: challenge.visibility,
       targetMode: challenge.targetMode,
       consecutiveDays: challenge.consecutiveDays,
+      moderationStatus: challenge.moderationStatus || "ACTIVE",
+      flaggedReason: isOwner || isAdmin ? challenge.flaggedReason : undefined,
+      moderatorNote: isOwner || isAdmin ? challenge.moderatorNote : undefined,
+      reportCount: isOwner || isAdmin ? challenge.reportCount : undefined,
       participantCount: formattedParticipants.length,
       userParticipant: userP
         ? {
@@ -643,11 +741,23 @@ export class ChallengeService {
   ): Promise<ChallengeDto> {
     await connectToDatabase();
 
-    const user = await findUserByAuthId(clerkUserId);
+    let user = await findUserByAuthId(clerkUserId);
+    if (!user && clerkUserId) {
+      try {
+        const { userService } = await import("./user.service");
+        await userService.getOrCreateUserByAuthId(clerkUserId);
+        user = await findUserByAuthId(clerkUserId);
+      } catch {}
+    }
     if (!user) throw new AppError("User not found", 404);
 
     const challenge = await Challenge.findById(challengeId);
     if (!challenge) throw new AppError("Challenge not found", 404);
+
+    // Prevent joining HIDDEN or REMOVED challenges
+    if (challenge.moderationStatus === "HIDDEN" || challenge.moderationStatus === "REMOVED") {
+      throw new AppError("This challenge is no longer available to join", 403);
+    }
 
     // 1. PERSONAL challenge cannot be joined by other users
     if (challenge.visibility === "PERSONAL" || challenge.visibility === "PRIVATE") {

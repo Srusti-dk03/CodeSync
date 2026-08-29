@@ -16,6 +16,12 @@ export interface IChallengeDocument extends Document {
   visibility: "PERSONAL" | "TEAM" | "PUBLIC" | "PRIVATE";
   targetMode?: "PROBLEMS" | "DAYS";
   consecutiveDays?: boolean;
+  moderationStatus: "ACTIVE" | "FLAGGED" | "HIDDEN" | "REMOVED";
+  flaggedReason?: string;
+  moderatedBy?: mongoose.Types.ObjectId;
+  moderatedAt?: Date;
+  moderatorNote?: string;
+  reportCount?: number;
   createdAt: Date;
   updatedAt: Date;
 }
@@ -97,14 +103,42 @@ const ChallengeSchema: Schema<IChallengeDocument> = new Schema(
     consecutiveDays: {
       type: Boolean,
     },
+    moderationStatus: {
+      type: String,
+      enum: ["ACTIVE", "FLAGGED", "HIDDEN", "REMOVED"],
+      default: "ACTIVE",
+      index: true,
+    },
+    flaggedReason: {
+      type: String,
+      default: "",
+      trim: true,
+    },
+    moderatedBy: {
+      type: Schema.Types.ObjectId,
+      ref: "User",
+    },
+    moderatedAt: {
+      type: Date,
+    },
+    moderatorNote: {
+      type: String,
+      default: "",
+      trim: true,
+      maxlength: [500, "Moderator note cannot exceed 500 characters"],
+    },
+    reportCount: {
+      type: Number,
+      default: 0,
+    },
   },
   {
     timestamps: true,
   }
 );
 
-// Compound index for efficient discovery and status querying
-ChallengeSchema.index({ visibility: 1, status: 1, startDate: -1 });
+// Compound index for efficient discovery and moderation status querying
+ChallengeSchema.index({ visibility: 1, moderationStatus: 1, status: 1, startDate: -1 });
 
 const Challenge: Model<IChallengeDocument> =
   mongoose.models.Challenge ||

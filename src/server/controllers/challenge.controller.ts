@@ -1,6 +1,7 @@
 import { Response, NextFunction } from "express";
 import { AuthenticatedRequest } from "../middleware/auth.middleware";
 import { challengeService } from "../services/challenge.service";
+import { moderationService } from "../services/moderation.service";
 import { AppError } from "../middleware/error.middleware";
 
 export class ChallengeController {
@@ -32,7 +33,14 @@ export class ChallengeController {
       const status = req.query.status ? String(req.query.status) : undefined;
       const scope = req.query.scope ? String(req.query.scope) : undefined;
       const teamId = req.query.teamId ? String(req.query.teamId) : undefined;
-      const challenges = await challengeService.getChallenges(clerkUserId, status, scope, teamId);
+      const search = req.query.search ? String(req.query.search).trim() : undefined;
+      const challenges = await challengeService.getChallenges(
+        clerkUserId,
+        status,
+        scope,
+        teamId,
+        search
+      );
       return res.status(200).json(challenges);
     } catch (error) {
       return next(error);
@@ -118,6 +126,27 @@ export class ChallengeController {
 
       const challengeId = String(req.params.challengeId);
       const result = await challengeService.deleteChallenge(clerkUserId, challengeId);
+      return res.status(200).json(result);
+    } catch (error) {
+      return next(error);
+    }
+  }
+
+  public async reportChallenge(
+    req: AuthenticatedRequest,
+    res: Response,
+    next: NextFunction
+  ) {
+    try {
+      const clerkUserId = req.auth?.userId;
+      if (!clerkUserId) return next(new AppError("Unauthorized", 401));
+
+      const challengeId = String(req.params.challengeId);
+      const result = await moderationService.reportChallenge(
+        clerkUserId,
+        challengeId,
+        req.body
+      );
       return res.status(200).json(result);
     } catch (error) {
       return next(error);

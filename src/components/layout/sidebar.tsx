@@ -56,6 +56,45 @@ export function Sidebar({ onNavClick, className }: SidebarProps) {
             </Link>
           );
         })}
+
+        <div className="pt-3 pb-1 px-2.5 text-[10px] font-semibold text-slate-400 dark:text-slate-500 uppercase tracking-wider">
+          Safety & Admin
+        </div>
+
+        <Link
+          href="/app/admin/challenges"
+          onClick={onNavClick}
+          className={cn(
+            "flex items-center justify-between rounded-lg px-2.5 py-2 text-xs font-medium transition-colors",
+            pathname.startsWith("/app/admin")
+              ? "bg-blue-50 dark:bg-blue-950/60 text-blue-700 dark:text-blue-400 font-semibold"
+              : "text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800/60 hover:text-slate-900 dark:hover:text-slate-100"
+          )}
+        >
+          <div className="flex items-center gap-2.5 min-w-0">
+            <svg
+              className={cn(
+                "h-4 w-4 shrink-0",
+                pathname.startsWith("/app/admin")
+                  ? "text-blue-600 dark:text-blue-400"
+                  : "text-slate-400 dark:text-slate-500"
+              )}
+              xmlns="http://www.w3.org/2000/svg"
+              width="24"
+              height="24"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            >
+              <path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z" />
+              <path d="m9 12 2 2 4-4" />
+            </svg>
+            <span className="truncate">Moderation</span>
+          </div>
+        </Link>
       </nav>
 
       <div className="mt-auto border-t border-slate-200 dark:border-slate-800 pt-3 px-1">

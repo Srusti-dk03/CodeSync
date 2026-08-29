@@ -1,4 +1,5 @@
 import type { UserResponseDto } from "@/server/services/user.service";
+import type { PublicProfileDto } from "@/server/services/public-profile.service";
 import type {
   LeetCodeProfileResponseDto,
   SyncSummaryDto,
@@ -14,6 +15,10 @@ import type { VerificationDto, AnswerSubmissionResultDto } from "@/server/servic
 import type { MasteryScoreDto, MasterySnapshotDto } from "@/server/services/mastery.service";
 import type { AnalyticsSummaryDto } from "@/server/services/analytics.service";
 import type { AIInsightDto } from "@/server/services/ai-insights.service";
+import type {
+  ChallengeReportDto,
+  ModerationStatsDto,
+} from "@/server/services/moderation.service";
 
 const API_BASE_URL =
   process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000";
@@ -66,8 +71,22 @@ export const api = {
     getCurrentUser: (getToken: () => Promise<string | null>): Promise<UserResponseDto> => {
       return request<UserResponseDto>("/api/users/me", { method: "GET" }, getToken);
     },
+    getPublicProfile: (username: string): Promise<PublicProfileDto> => {
+      return request<PublicProfileDto>(`/api/users/public/${encodeURIComponent(username)}`, {
+        method: "GET",
+      });
+    },
     updateProfile: (
-      data: { name?: string; profileImage?: string },
+      data: {
+        name?: string;
+        username?: string;
+        bio?: string;
+        profileVisibility?: "PUBLIC" | "PRIVATE";
+        githubUrl?: string;
+        linkedinUrl?: string;
+        websiteUrl?: string;
+        profileImage?: string;
+      },
       getToken: () => Promise<string | null>
     ): Promise<UserResponseDto> => {
       return request<UserResponseDto>(
@@ -321,11 +340,13 @@ export const api = {
       status?: string,
       scopeOrGetToken?: string | (() => Promise<string | null>),
       teamIdOrGetToken?: string | (() => Promise<string | null>),
+      searchOrGetToken?: string | (() => Promise<string | null>),
       getTokenParam?: () => Promise<string | null>
     ): Promise<ChallengeDto[]> => {
       let statusVal = status;
       let scopeVal: string | undefined;
       let teamIdVal: string | undefined;
+      let searchVal: string | undefined;
       let getToken: (() => Promise<string | null>) | undefined;
 
       if (typeof scopeOrGetToken === "function") {
@@ -336,7 +357,12 @@ export const api = {
           getToken = teamIdOrGetToken;
         } else {
           teamIdVal = teamIdOrGetToken;
-          getToken = getTokenParam;
+          if (typeof searchOrGetToken === "function") {
+            getToken = searchOrGetToken;
+          } else {
+            searchVal = searchOrGetToken;
+            getToken = getTokenParam;
+          }
         }
       }
 
@@ -344,6 +370,7 @@ export const api = {
       if (statusVal) params.set("status", statusVal);
       if (scopeVal) params.set("scope", scopeVal);
       if (teamIdVal) params.set("teamId", teamIdVal);
+      if (searchVal) params.set("search", searchVal);
       const query = params.toString() ? `?${params.toString()}` : "";
       return request<ChallengeDto[]>(`/api/challenges${query}`, { method: "GET" }, getToken);
     },
@@ -405,6 +432,17 @@ export const api = {
       return request<{ success: boolean }>(
         `/api/challenges/${challengeId}`,
         { method: "DELETE" },
+        getToken
+      );
+    },
+    report: (
+      challengeId: string,
+      data: { reason: string; description?: string },
+      getToken: () => Promise<string | null>
+    ): Promise<{ success: boolean; message: string }> => {
+      return request<{ success: boolean; message: string }>(
+        `/api/challenges/${challengeId}/report`,
+        { method: "POST", body: JSON.stringify(data) },
         getToken
       );
     },
@@ -527,6 +565,65 @@ export const api = {
     },
     refresh: (getToken: () => Promise<string | null>): Promise<AIInsightDto> => {
       return request<AIInsightDto>("/api/insights/refresh", { method: "POST" }, getToken);
+    },
+  },
+  admin: {
+    getReports: (
+      status?: string,
+      page: number = 1,
+      limit: number = 50,
+      getToken?: () => Promise<string | null>
+    ): Promise<{
+      reports: ChallengeReportDto[];
+      total: number;
+      page: number;
+      totalPages: number;
+    }> => {
+      const params = new URLSearchParams();
+      if (status && status !== "ALL") params.set("status", status);
+      if (page) params.set("page", String(page));
+      if (limit) params.set("limit", String(limit));
+      const query = params.toString() ? `?${params.toString()}` : "";
+      return request<{
+        reports: ChallengeReportDto[];
+        total: number;
+        page: number;
+        totalPages: number;
+      }>(`/api/admin/reports${query}`, { method: "GET" }, getToken);
+    },
+    getReportById: (
+      reportId: string,
+      getToken: () => Promise<string | null>
+    ): Promise<ChallengeReportDto> => {
+      return request<ChallengeReportDto>(
+        `/api/admin/reports/${reportId}`,
+        { method: "GET" },
+        getToken
+      );
+    },
+    moderateChallenge: (
+      challengeId: string,
+      data: {
+        action: "DISMISS" | "HIDE" | "REMOVE" | "RESTORE";
+        moderatorNote?: string;
+        reportId?: string;
+      },
+      getToken: () => Promise<string | null>
+    ): Promise<{ success: boolean; challengeModerationStatus: string }> => {
+      return request<{ success: boolean; challengeModerationStatus: string }>(
+        `/api/admin/challenges/${challengeId}/moderation`,
+        { method: "PATCH", body: JSON.stringify(data) },
+        getToken
+      );
+    },
+    getStats: (
+      getToken: () => Promise<string | null>
+    ): Promise<ModerationStatsDto> => {
+      return request<ModerationStatsDto>(
+        "/api/admin/stats",
+        { method: "GET" },
+        getToken
+      );
     },
   },
   health: {
