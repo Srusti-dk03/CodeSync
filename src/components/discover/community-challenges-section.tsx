@@ -278,14 +278,26 @@ export function CommunityChallengesSection({
                     </span>
                   </div>
 
-                  {/* Date & Participants */}
-                  <div className="flex items-center justify-between text-[11px] text-slate-500 dark:text-slate-400 pt-1 border-t border-slate-100 dark:border-slate-800/80">
+                  {/* Date, Creator & Participants */}
+                  <div className="flex items-center justify-between text-[11px] text-slate-500 dark:text-slate-400 pt-1 border-t border-slate-100 dark:border-slate-800/80 flex-wrap gap-1">
                     <div className="flex items-center gap-1">
                       <Calendar className="h-3 w-3 text-slate-400" />
                       <span>
                         {formatDate(c.startDate)} – {formatDate(c.endDate)}
                       </span>
                     </div>
+
+                    {c.creatorName && (
+                      <span className="text-[10px] text-slate-500 dark:text-slate-400">
+                        by{" "}
+                        <Link
+                          href={`/u/${c.creatorUsername || c.creatorName}`}
+                          className="font-medium text-slate-700 dark:text-slate-300 hover:text-blue-600 dark:hover:text-blue-400 hover:underline"
+                        >
+                          {c.creatorName}
+                        </Link>
+                      </span>
+                    )}
 
                     <div className="flex items-center gap-1 font-medium text-slate-700 dark:text-slate-300">
                       <Users className="h-3 w-3 text-slate-400" />

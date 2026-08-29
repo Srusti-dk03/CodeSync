@@ -490,9 +490,12 @@ export default function TeamDashboardPage({
                           fallback={member.name.substring(0, 2)}
                           className="h-7 w-7"
                         />
-                        <span className="font-medium text-slate-900 dark:text-slate-100">
+                        <Link
+                          href={`/u/${member.username || member.leetcodeUsername || member.name}`}
+                          className="font-medium text-slate-900 dark:text-slate-100 hover:text-blue-600 dark:hover:text-blue-400 hover:underline"
+                        >
                           {member.name}
-                        </span>
+                        </Link>
                       </div>
                     </td>
                     <td className="px-4 py-3">

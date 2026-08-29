@@ -11,6 +11,7 @@ export interface TeamMemberDto {
   userId: string;
   clerkUserId: string;
   name: string;
+  username?: string;
   email: string;
   profileImage: string;
   leetcodeUsername: string;
@@ -430,6 +431,7 @@ export class TeamService {
           userId: u._id.toString(),
           clerkUserId: u.supabaseUserId || u.clerkId || u._id.toString(),
           name: u.name,
+          username: u.username || u.leetcodeUsername || lc?.username || u.name,
           email: u.email,
           profileImage: u.profileImage || "",
           leetcodeUsername: u.leetcodeUsername || lc?.username || "",

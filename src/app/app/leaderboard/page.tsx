@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState, useCallback } from "react";
+import Link from "next/link";
 import { useAuth, useUser } from "@/context/auth-context";
 import { Card, CardHeader, CardTitle, CardContent } from "@/components/ui/card";
 import { Avatar } from "@/components/ui/avatar";
@@ -167,14 +168,17 @@ export default function GlobalLeaderboardPage() {
                                 fallback={entry.name.substring(0, 2)}
                                 className="h-6 w-6"
                               />
-                              <span className="font-medium text-slate-900 dark:text-slate-100">
+                              <Link
+                                href={`/u/${entry.username || entry.leetcodeUsername}`}
+                                className="font-medium text-slate-900 dark:text-slate-100 hover:text-blue-600 dark:hover:text-blue-400 hover:underline inline-flex items-center"
+                              >
                                 {entry.name}
                                 {isCurrentUser && (
                                   <Badge variant="outline" className="ml-1.5 text-[9px] py-0 text-blue-700 dark:text-blue-400 border-blue-200 dark:border-blue-800/60 bg-blue-50 dark:bg-blue-950/40">
                                     You
                                   </Badge>
                                 )}
-                              </span>
+                              </Link>
                             </div>
                           </td>
 

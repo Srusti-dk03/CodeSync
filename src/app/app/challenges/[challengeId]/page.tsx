@@ -268,7 +268,15 @@ export default function ChallengeDetailPage({
               {/* Creator & Team Metadata */}
               <div className="flex items-center gap-3 pt-1 text-xs text-slate-500 dark:text-slate-400 flex-wrap">
                 {challenge.creatorName && (
-                  <span>Created by <strong className="text-slate-700 dark:text-slate-300">{challenge.creatorName}</strong></span>
+                  <span>
+                    Created by{" "}
+                    <Link
+                      href={`/u/${challenge.creatorUsername || challenge.creatorName}`}
+                      className="font-semibold text-slate-700 dark:text-slate-300 hover:text-blue-600 dark:hover:text-blue-400 hover:underline"
+                    >
+                      {challenge.creatorName}
+                    </Link>
+                  </span>
                 )}
                 {isTeam && challenge.teamId && challenge.teamName && (
                   <span>
@@ -494,14 +502,17 @@ export default function ChallengeDetailPage({
                               fallback={p.name.substring(0, 2)}
                               className="h-7 w-7"
                             />
-                            <span className="font-medium text-slate-900 dark:text-slate-100">
+                            <Link
+                              href={`/u/${p.username || p.name}`}
+                              className="font-medium text-slate-900 dark:text-slate-100 hover:text-blue-600 dark:hover:text-blue-400 hover:underline inline-flex items-center"
+                            >
                               {p.name}
                               {isCurrentUser && (
                                 <Badge variant="outline" className="ml-1.5 text-[9px] py-0 text-blue-700 dark:text-blue-400 border-blue-200 dark:border-blue-800/60 bg-blue-50 dark:bg-blue-950/40">
                                   You
                                 </Badge>
                               )}
-                            </span>
+                            </Link>
                           </div>
                         </td>
                         <td className="px-4 py-3 text-right font-medium text-slate-800 dark:text-slate-200">

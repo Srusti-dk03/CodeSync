@@ -1,10 +1,12 @@
 import {
   LayoutDashboard,
-  Users,
   Compass,
   Trophy,
-  Award,
+  Users,
   BarChart2,
+  LineChart,
+  Brain,
+  Award,
   Activity,
   User,
 } from "lucide-react";
@@ -29,11 +31,6 @@ export const NAV_ITEMS: NavItem[] = [
     icon: LayoutDashboard,
   },
   {
-    title: "Teams",
-    href: "/app/teams",
-    icon: Users,
-  },
-  {
     title: "Discover",
     href: "/app/discover",
     icon: Compass,
@@ -44,14 +41,29 @@ export const NAV_ITEMS: NavItem[] = [
     icon: Trophy,
   },
   {
-    title: "Badges",
-    href: "/app/badges",
-    icon: Award,
+    title: "Teams",
+    href: "/app/teams",
+    icon: Users,
   },
   {
     title: "Leaderboard",
     href: "/app/leaderboard",
     icon: BarChart2,
+  },
+  {
+    title: "Analytics",
+    href: "/app/analytics",
+    icon: LineChart,
+  },
+  {
+    title: "Mastery",
+    href: "/app/mastery",
+    icon: Brain,
+  },
+  {
+    title: "Badges",
+    href: "/app/badges",
+    icon: Award,
   },
   {
     title: "Activity",

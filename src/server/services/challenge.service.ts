@@ -17,6 +17,7 @@ import { findUserByAuthId } from "../utils/auth-helpers";
 export interface ChallengeParticipantDto {
   userId: string;
   name: string;
+  username?: string;
   profileImage: string;
   progress: number;
   points: number;
@@ -29,6 +30,7 @@ export interface ChallengeDto {
   id: string;
   creatorId: string;
   creatorName?: string;
+  creatorUsername?: string;
   creatorAvatar?: string;
   isOwner?: boolean;
   title: string;
@@ -541,6 +543,7 @@ export class ChallengeService {
         id: c._id.toString(),
         creatorId: creatorDoc?._id ? creatorDoc._id.toString() : c.creatorId?.toString() || "",
         creatorName: creatorDoc?.name || "Developer",
+        creatorUsername: creatorDoc?.username || creatorDoc?.name || "developer",
         creatorAvatar: creatorDoc?.profileImage || "",
         isOwner: Boolean(isOwner),
         title: c.title,
@@ -673,6 +676,7 @@ export class ChallengeService {
       .map((p) => ({
         userId: p.userId._id.toString(),
         name: p.userId.name,
+        username: p.userId.username || p.userId.name || "developer",
         profileImage: p.userId.profileImage || "",
         progress: p.progress,
         points: p.points,
@@ -697,6 +701,7 @@ export class ChallengeService {
       id: challenge._id.toString(),
       creatorId: creatorIdStr || "",
       creatorName: creatorDoc?.name || "Developer",
+      creatorUsername: creatorDoc?.username || creatorDoc?.name || "developer",
       creatorAvatar: creatorDoc?.profileImage || "",
       isOwner,
       title: challenge.title,

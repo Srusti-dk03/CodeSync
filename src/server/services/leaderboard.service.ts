@@ -13,6 +13,7 @@ export interface LeaderboardEntryDto {
   userId: string;
   clerkUserId: string;
   name: string;
+  username?: string;
   profileImage: string;
   leetcodeUsername: string;
   totalSolved: number;
@@ -54,10 +55,12 @@ export class LeaderboardService {
       "problemsSolved.total": { $gt: 0 },
     }).populate<{ userId: IUserDocument }>("userId");
 
-    const totalProfiles = profiles.length;
+    // Filter out dangling profiles whose user record no longer exists
+    const validProfiles = profiles.filter((p) => p.userId && (p.userId as any)._id);
+    const totalProfiles = validProfiles.length;
 
     // Load verifications and mastery snapshots for enriched metric calculation
-    const userIds = profiles.map((p) => p.userId?._id).filter(Boolean);
+    const userIds = validProfiles.map((p) => (p.userId as any)._id).filter(Boolean);
     const verifications = await Verification.find({
       userId: { $in: userIds },
       verificationStatus: "COMPLETED",
@@ -66,9 +69,9 @@ export class LeaderboardService {
       userId: { $in: userIds },
     }).sort({ createdAt: -1 });
 
-    const entries: LeaderboardEntryDto[] = profiles.map((p) => {
-      const u = p.userId;
-      const uid = u ? u._id.toString() : p.userId.toString();
+    const entries: LeaderboardEntryDto[] = validProfiles.map((p) => {
+      const u = p.userId as any;
+      const uid = u._id.toString();
 
       // User's completed checks average score
       const userChecks = verifications.filter((v) => v.userId.toString() === uid);
@@ -87,6 +90,7 @@ export class LeaderboardService {
         userId: uid,
         clerkUserId: u?.supabaseUserId || u?.clerkId || p.supabaseUserId || p.clerkUserId || uid,
         name: u ? u.name : p.username,
+        username: u?.username || p.username,
         profileImage: u ? u.profileImage || "" : "",
         leetcodeUsername: p.username,
         totalSolved: p.problemsSolved?.total || 0,
@@ -217,6 +221,7 @@ export class LeaderboardService {
           userId: uid,
           clerkUserId: u.supabaseUserId || u.clerkId || uid,
           name: u.name,
+          username: u.username || u.leetcodeUsername || p?.username,
           profileImage: u.profileImage || "",
           leetcodeUsername: u.leetcodeUsername || p?.username || "Not Connected",
           totalSolved: p?.problemsSolved?.total || 0,

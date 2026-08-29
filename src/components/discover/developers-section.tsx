@@ -183,15 +183,22 @@ export function DevelopersSection({
                 className="flex flex-col justify-between border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-2xs hover:border-slate-300 dark:hover:border-slate-700 transition-all"
               >
                 <CardHeader className="p-4 pb-2 space-y-0 flex flex-row items-center gap-3">
-                  <Avatar
-                    src={d.profileImage}
-                    fallback={initials}
-                    className="h-10 w-10 rounded-full border border-slate-200 dark:border-slate-700 shadow-2xs shrink-0"
-                  />
+                  <Link href={`/u/${d.username || d.leetcodeUsername}`}>
+                    <Avatar
+                      src={d.profileImage}
+                      fallback={initials}
+                      className="h-10 w-10 rounded-full border border-slate-200 dark:border-slate-700 shadow-2xs shrink-0 hover:opacity-90 transition-opacity"
+                    />
+                  </Link>
                   <div className="space-y-0.5 flex-1 min-w-0">
                     <div className="flex items-center justify-between gap-1">
                       <CardTitle className="text-sm font-semibold text-slate-900 dark:text-slate-100 truncate">
-                        {d.name}
+                        <Link
+                          href={`/u/${d.username || d.leetcodeUsername}`}
+                          className="hover:text-blue-600 dark:hover:text-blue-400 transition-colors"
+                        >
+                          {d.name}
+                        </Link>
                       </CardTitle>
                       {d.rank > 0 && d.rank <= 3 && (
                         <span className="flex items-center gap-0.5 text-[10px] font-bold px-1.5 py-0.5 rounded-full bg-amber-50 dark:bg-amber-950/40 text-amber-600 dark:text-amber-400 border border-amber-200 dark:border-amber-800/40">
@@ -246,6 +253,17 @@ export function DevelopersSection({
                       </span>
                     </div>
                   )}
+
+                  <Button
+                    asChild
+                    variant="outline"
+                    size="sm"
+                    className="w-full text-xs h-7.5 mt-2 text-slate-700 dark:text-slate-300 hover:text-blue-600 dark:hover:text-blue-400 border-slate-200 dark:border-slate-800"
+                  >
+                    <Link href={`/u/${d.username || d.leetcodeUsername}`}>
+                      View Profile
+                    </Link>
+                  </Button>
                 </CardContent>
               </Card>
             );

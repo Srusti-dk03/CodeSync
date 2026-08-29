@@ -411,11 +411,22 @@ export default function ChallengesPage() {
                     </div>
                   )}
 
-                  <div className="flex items-center justify-between text-xs text-slate-400 pt-1">
+                  <div className="flex items-center justify-between text-xs text-slate-400 pt-1 flex-wrap gap-2">
                     <span className="flex items-center gap-1 text-slate-500 dark:text-slate-400 text-[11px]">
                       <Users className="h-3.5 w-3.5 text-slate-400" />
                       {c.participantCount} {c.participantCount === 1 ? "participant" : "participants"}
                     </span>
+                    {c.creatorName && (
+                      <span className="text-[11px] text-slate-500 dark:text-slate-400">
+                        by{" "}
+                        <Link
+                          href={`/u/${c.creatorUsername || c.creatorName}`}
+                          className="font-medium text-slate-700 dark:text-slate-300 hover:text-blue-600 dark:hover:text-blue-400 hover:underline"
+                        >
+                          {c.creatorName}
+                        </Link>
+                      </span>
+                    )}
                     <span className="flex items-center gap-1 font-mono text-[11px] text-slate-500 dark:text-slate-400">
                       <Calendar className="h-3.5 w-3.5 text-slate-400" />
                       Ends {endDateStr}
