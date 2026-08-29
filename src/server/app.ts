@@ -38,8 +38,11 @@ export function createApp(): Express {
   // CORS configuration
   const allowedOrigins = [
     config.clientUrl,
+    process.env.NEXT_PUBLIC_SITE_URL,
+    process.env.NEXT_PUBLIC_APP_URL,
+    process.env.CLIENT_URL,
     "http://localhost:3000",
-  ].filter(Boolean);
+  ].filter(Boolean) as string[];
 
   app.use(
     cors({

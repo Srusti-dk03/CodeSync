@@ -70,7 +70,17 @@ export interface SyncSummaryDto {
 }
 
 export function getVerificationUrl(token: string): string {
-  const baseUrl = process.env.NEXT_PUBLIC_APP_URL || "http://localhost:3000";
+  const baseUrl =
+    process.env.NEXT_PUBLIC_SITE_URL ||
+    process.env.NEXT_PUBLIC_APP_URL ||
+    (process.env.NEXT_PUBLIC_VERCEL_PROJECT_PRODUCTION_URL
+      ? `https://${process.env.NEXT_PUBLIC_VERCEL_PROJECT_PRODUCTION_URL}`
+      : "") ||
+    (process.env.NEXT_PUBLIC_VERCEL_URL
+      ? `https://${process.env.NEXT_PUBLIC_VERCEL_URL}`
+      : "") ||
+    process.env.CLIENT_URL ||
+    "http://localhost:3000";
   return `${baseUrl.replace(/\/+$/, "")}/leetcode/verify/${token}`;
 }
 

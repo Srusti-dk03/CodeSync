@@ -10,6 +10,7 @@ import { Input } from "@/components/ui/input";
 import { Card, CardHeader, CardTitle, CardDescription, CardContent, CardFooter } from "@/components/ui/card";
 import { User, Mail, Lock, Eye, EyeOff, AlertCircle, Loader2, CheckCircle2 } from "lucide-react";
 import { APP_TAGLINE } from "@/lib/constants";
+import { getSiteUrl } from "@/lib/utils/url";
 
 function SignUpForm() {
   const [name, setName] = useState("");
@@ -43,8 +44,7 @@ function SignUpForm() {
       setLoading(true);
       setError(null);
 
-      const origin = typeof window !== "undefined" ? window.location.origin : "";
-      const callbackUrl = `${origin}/auth/callback?next=${encodeURIComponent(redirectTo)}`;
+      const callbackUrl = getSiteUrl(`/auth/callback?next=${encodeURIComponent(redirectTo)}`);
 
       const { data, error: signUpError } = await supabase.auth.signUp({
         email: email.trim(),
@@ -88,8 +88,7 @@ function SignUpForm() {
       setGoogleLoading(true);
       setError(null);
 
-      const origin = typeof window !== "undefined" ? window.location.origin : "";
-      const callbackUrl = `${origin}/auth/callback?next=${encodeURIComponent(redirectTo)}`;
+      const callbackUrl = getSiteUrl(`/auth/callback?next=${encodeURIComponent(redirectTo)}`);
 
       const { error: oauthError } = await supabase.auth.signInWithOAuth({
         provider: "google",

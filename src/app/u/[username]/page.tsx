@@ -28,6 +28,7 @@ import {
   Compass,
   ArrowRight,
 } from "lucide-react";
+import { getSiteUrl } from "@/lib/utils/url";
 import { api, ApiError } from "@/lib/api/client";
 import type { PublicProfileDto } from "@/server/services/public-profile.service";
 
@@ -97,7 +98,9 @@ export default function PublicProfilePage({ params }: PageProps) {
   }, [rawUsername]);
 
   const handleShare = async () => {
-    const shareUrl = typeof window !== "undefined" ? window.location.href : "";
+    const shareUrl = typeof window !== "undefined" && window.location?.href
+      ? window.location.href
+      : getSiteUrl(`/u/${rawUsername}`);
     const shareTitle = profile ? `${profile.user.displayName} on CodeSync` : "CodeSync Developer Profile";
     const shareText = profile
       ? `Check out ${profile.user.displayName}'s (@${profile.user.username}) coding profile on CodeSync!`

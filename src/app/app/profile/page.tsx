@@ -31,6 +31,7 @@ import {
   Copy,
   Lock,
 } from "lucide-react";
+import { getSiteUrl } from "@/lib/utils/url";
 import { api, ApiError } from "@/lib/api/client";
 import type { UserResponseDto } from "@/server/services/user.service";
 import type { LeetCodeProfileResponseDto } from "@/server/services/leetcode.service";
@@ -173,8 +174,7 @@ export default function ProfilePage() {
 
   const handleCopyPublicLink = () => {
     if (!profile?.username) return;
-    const origin = typeof window !== "undefined" ? window.location.origin : "";
-    const url = `${origin}/u/${profile.username}`;
+    const url = getSiteUrl(`/u/${profile.username}`);
     navigator.clipboard.writeText(url);
     setLinkCopied(true);
     setTimeout(() => setLinkCopied(false), 3000);

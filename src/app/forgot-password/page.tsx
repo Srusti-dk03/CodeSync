@@ -9,6 +9,7 @@ import { Input } from "@/components/ui/input";
 import { Card, CardHeader, CardTitle, CardDescription, CardContent, CardFooter } from "@/components/ui/card";
 import { Mail, ArrowLeft, AlertCircle, CheckCircle2, Loader2 } from "lucide-react";
 import { APP_TAGLINE } from "@/lib/constants";
+import { getSiteUrl } from "@/lib/utils/url";
 
 export default function ForgotPasswordPage() {
   const [email, setEmail] = useState("");
@@ -29,8 +30,7 @@ export default function ForgotPasswordPage() {
       setLoading(true);
       setError(null);
 
-      const origin = typeof window !== "undefined" ? window.location.origin : "";
-      const callbackUrl = `${origin}/auth/callback?next=/reset-password`;
+      const callbackUrl = getSiteUrl("/auth/callback?next=/reset-password");
 
       const { error: resetError } = await supabase.auth.resetPasswordForEmail(
         email.trim(),

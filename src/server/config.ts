@@ -12,7 +12,11 @@ export const config = {
   supabaseUrl: process.env.NEXT_PUBLIC_SUPABASE_URL || process.env.SUPABASE_URL || "",
   supabaseAnonKey: process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || process.env.SUPABASE_ANON_KEY || "",
   supabaseServiceRoleKey: process.env.SUPABASE_SERVICE_ROLE_KEY || "",
-  clientUrl: process.env.CLIENT_URL || "http://localhost:3000",
+  clientUrl:
+    process.env.NEXT_PUBLIC_SITE_URL ||
+    process.env.CLIENT_URL ||
+    process.env.NEXT_PUBLIC_APP_URL ||
+    "http://localhost:3000",
   apiRateLimitWindowMs: parseInt(process.env.API_RATE_LIMIT_WINDOW_MS || "900000", 10),
   apiRateLimitMax: parseInt(process.env.API_RATE_LIMIT_MAX || "300", 10),
   geminiApiKey: process.env.GEMINI_API_KEY || "",
