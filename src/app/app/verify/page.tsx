@@ -30,7 +30,7 @@ function VerifyContent() {
   const searchParams = useSearchParams();
   const router = useRouter();
 
-  const problemSlugParam = searchParams.get("problem");
+  const problemSlugParam = searchParams?.get("problem");
 
   const [verification, setVerification] = useState<VerificationDto | null>(null);
   const [recentSubmissions, setRecentSubmissions] = useState<

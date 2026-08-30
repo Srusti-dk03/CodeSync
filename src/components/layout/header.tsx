@@ -18,7 +18,7 @@ export function Header() {
   const { user } = useUser();
 
   const currentNav = NAV_ITEMS.find((item) =>
-    item.href === "/app" ? pathname === "/app" : pathname.startsWith(item.href)
+    item.href === "/app" ? pathname === "/app" : pathname?.startsWith(item.href)
   );
 
   return (

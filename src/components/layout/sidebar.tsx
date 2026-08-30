@@ -34,7 +34,7 @@ export function Sidebar({ onNavClick, className }: SidebarProps) {
           const isActive =
             item.href === "/app"
               ? pathname === "/app"
-              : pathname.startsWith(item.href);
+              : pathname?.startsWith(item.href);
           const Icon = item.icon;
 
           return (
@@ -66,7 +66,7 @@ export function Sidebar({ onNavClick, className }: SidebarProps) {
           onClick={onNavClick}
           className={cn(
             "flex items-center justify-between rounded-lg px-2.5 py-2 text-xs font-medium transition-colors",
-            pathname.startsWith("/app/admin")
+            pathname?.startsWith("/app/admin")
               ? "bg-blue-50 dark:bg-blue-950/60 text-blue-700 dark:text-blue-400 font-semibold"
               : "text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800/60 hover:text-slate-900 dark:hover:text-slate-100"
           )}
@@ -75,7 +75,7 @@ export function Sidebar({ onNavClick, className }: SidebarProps) {
             <svg
               className={cn(
                 "h-4 w-4 shrink-0",
-                pathname.startsWith("/app/admin")
+                pathname?.startsWith("/app/admin")
                   ? "text-blue-600 dark:text-blue-400"
                   : "text-slate-400 dark:text-slate-500"
               )}

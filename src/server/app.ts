@@ -72,6 +72,7 @@ export function createApp(): Express {
 
   // Register Routes
   app.use("/", healthRoutes);
+  app.use("/api", healthRoutes);
   app.use("/api/users", userRoutes);
   app.use("/api/public/users/:username", (req, res, next) => {
     const { userController } = require("./controllers/user.controller");

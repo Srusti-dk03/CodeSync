@@ -9,8 +9,8 @@ interface RateLimitStore {
 export function createRateLimiter(options: { windowMs: number; max: number; message?: string }) {
   const store = new Map<string, RateLimitStore>();
 
-  // Periodically clean up expired entries every 5 minutes
-  setInterval(() => {
+  // Periodically clean up expired entries; unref so timer doesn't keep serverless process alive
+  const timer = setInterval(() => {
     const now = Date.now();
     for (const [key, record] of store.entries()) {
       if (now > record.resetTime) {
@@ -19,13 +19,18 @@ export function createRateLimiter(options: { windowMs: number; max: number; mess
     }
   }, 300000);
 
+  if (typeof timer === "object" && typeof timer.unref === "function") {
+    timer.unref();
+  }
+
   return (req: Request, res: Response, next: NextFunction) => {
     // Authenticated User Keying vs IP-based keying
     const clerkUserId = (req as any).auth?.userId;
     const clientKey = clerkUserId
       ? `user:${clerkUserId}`
       : (req.headers["x-forwarded-for"] as string)?.split(",")[0]?.trim() ||
-        req.socket.remoteAddress ||
+        req.socket?.remoteAddress ||
+        (req as any).ip ||
         "unknown-ip";
 
     const now = Date.now();

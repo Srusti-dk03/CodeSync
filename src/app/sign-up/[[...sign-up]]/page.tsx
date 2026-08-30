@@ -30,7 +30,7 @@ function SignUpForm() {
 
   const router = useRouter();
   const searchParams = useSearchParams();
-  const redirectTo = searchParams.get("redirectTo") || "/app";
+  const redirectTo = searchParams?.get("redirectTo") || "/app";
 
   const supabase = createClient();
 

@@ -29,9 +29,9 @@ function SignInForm() {
 
   const router = useRouter();
   const searchParams = useSearchParams();
-  const redirectTo = searchParams.get("redirectTo") || "/app";
-  const urlError = searchParams.get("error");
-  const message = searchParams.get("message");
+  const redirectTo = searchParams?.get("redirectTo") || "/app";
+  const urlError = searchParams?.get("error");
+  const message = searchParams?.get("message");
 
   const supabase = createClient();
 

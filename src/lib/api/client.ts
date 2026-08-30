@@ -21,26 +21,39 @@ import type {
 } from "@/server/services/moderation.service";
 
 /**
- * Safely resolves the API base URL from NEXT_PUBLIC_API_URL.
- * Supports development fallback (http://localhost:5000) and production environment configuration.
- * Normalizes protocol prefix and strips trailing slashes to avoid '//' path joining issues.
+ * Safely resolves the API base URL.
+ * - In Production / Unified Vercel Deployment: returns "" for same-origin relative requests (/api/...).
+ * - Custom Override: if NEXT_PUBLIC_API_URL is explicitly configured, normalizes and uses it.
+ * - Local Development: uses NEXT_PUBLIC_API_URL or defaults to localhost if configured.
  */
 export function getApiBaseUrl(): string {
-  let url = process.env.NEXT_PUBLIC_API_URL?.trim();
+  const customUrl = process.env.NEXT_PUBLIC_API_URL?.trim();
 
-  if (url) {
-    if (!url.startsWith("http://") && !url.startsWith("https://")) {
-      url = `https://${url}`;
+  if (customUrl) {
+    let formatted = customUrl;
+    if (!formatted.startsWith("http://") && !formatted.startsWith("https://")) {
+      formatted = `https://${formatted}`;
     }
-    return url.replace(/\/+$/, "");
+    return formatted.replace(/\/+$/, "");
   }
 
-  return "http://localhost:5000";
+  // In browser runtime (same-origin Vercel deployment): use relative paths
+  if (typeof window !== "undefined") {
+    return "";
+  }
+
+  // Server-side / local development fallback
+  if (process.env.NODE_ENV === "development") {
+    return "http://localhost:5000";
+  }
+
+  return "";
 }
 
 // Development-only diagnostic log (safe, no secrets)
 if (typeof window !== "undefined" && process.env.NODE_ENV === "development") {
-  console.log(`[CodeSync API] Active base URL: ${getApiBaseUrl()}`);
+  const activeBase = getApiBaseUrl();
+  console.log(`[CodeSync API] Active base URL: ${activeBase || "(same-origin relative)"}`);
 }
 
 export class ApiError extends Error {
