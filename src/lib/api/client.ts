@@ -20,8 +20,28 @@ import type {
   ModerationStatsDto,
 } from "@/server/services/moderation.service";
 
-const API_BASE_URL =
-  process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000";
+/**
+ * Safely resolves the API base URL from NEXT_PUBLIC_API_URL.
+ * Supports development fallback (http://localhost:5000) and production environment configuration.
+ * Normalizes protocol prefix and strips trailing slashes to avoid '//' path joining issues.
+ */
+export function getApiBaseUrl(): string {
+  let url = process.env.NEXT_PUBLIC_API_URL?.trim();
+
+  if (url) {
+    if (!url.startsWith("http://") && !url.startsWith("https://")) {
+      url = `https://${url}`;
+    }
+    return url.replace(/\/+$/, "");
+  }
+
+  return "http://localhost:5000";
+}
+
+// Development-only diagnostic log (safe, no secrets)
+if (typeof window !== "undefined" && process.env.NODE_ENV === "development") {
+  console.log(`[CodeSync API] Active base URL: ${getApiBaseUrl()}`);
+}
 
 export class ApiError extends Error {
   public status: number;
@@ -38,6 +58,10 @@ async function request<T>(
   options: RequestInit = {},
   getToken?: () => Promise<string | null>
 ): Promise<T> {
+  const baseUrl = getApiBaseUrl();
+  const cleanEndpoint = endpoint.startsWith("/") ? endpoint : `/${endpoint}`;
+  const fullUrl = `${baseUrl}${cleanEndpoint}`;
+
   const headers: Record<string, string> = {
     "Content-Type": "application/json",
     ...(options.headers as Record<string, string>),
@@ -50,7 +74,7 @@ async function request<T>(
     }
   }
 
-  const response = await fetch(`${API_BASE_URL}${endpoint}`, {
+  const response = await fetch(fullUrl, {
     ...options,
     headers,
   });
