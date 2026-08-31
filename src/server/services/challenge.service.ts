@@ -394,7 +394,7 @@ export class ChallengeService {
    * List challenges accessible to user based on scope ("my" vs "community"), teamId, status filter, and search.
    */
   public async getChallenges(
-    clerkUserId: string,
+    clerkUserId?: string,
     filterStatus?: string,
     scope?: string,
     teamId?: string,
@@ -402,7 +402,7 @@ export class ChallengeService {
   ): Promise<ChallengeDto[]> {
     await connectToDatabase();
 
-    let user = await findUserByAuthId(clerkUserId);
+    let user = clerkUserId ? await findUserByAuthId(clerkUserId) : null;
     if (!user && clerkUserId) {
       try {
         const { userService } = await import("./user.service");

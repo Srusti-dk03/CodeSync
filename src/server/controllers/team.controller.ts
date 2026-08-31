@@ -28,8 +28,6 @@ export class TeamController {
   ) {
     try {
       const clerkUserId = req.auth?.userId;
-      if (!clerkUserId) return next(new AppError("Unauthorized", 401));
-
       const search = req.query.search ? String(req.query.search) : undefined;
       const teams = await teamService.getPublicTeams(clerkUserId, search);
       return res.status(200).json(teams);

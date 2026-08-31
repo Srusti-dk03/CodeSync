@@ -28,10 +28,14 @@ export class ChallengeController {
   ) {
     try {
       const clerkUserId = req.auth?.userId;
-      if (!clerkUserId) return next(new AppError("Unauthorized", 401));
+      const scope = req.query.scope ? String(req.query.scope) : undefined;
+
+      // Personal user challenges explicitly require authentication
+      if (scope === "my" && !clerkUserId) {
+        return next(new AppError("Unauthorized: Please sign in to view your personal challenges", 401));
+      }
 
       const status = req.query.status ? String(req.query.status) : undefined;
-      const scope = req.query.scope ? String(req.query.scope) : undefined;
       const teamId = req.query.teamId ? String(req.query.teamId) : undefined;
       const search = req.query.search ? String(req.query.search).trim() : undefined;
       const challenges = await challengeService.getChallenges(

@@ -16,6 +16,7 @@ import masteryRoutes from "./routes/mastery.routes";
 import analyticsRoutes from "./routes/analytics.routes";
 import insightsRoutes from "./routes/insights.routes";
 import adminRoutes from "./routes/admin.routes";
+import { userController } from "./controllers/user.controller";
 import { apiLimiter } from "./middleware/rate-limit.middleware";
 import { optionalAuthMiddleware } from "./middleware/auth.middleware";
 import { errorHandler, AppError } from "./middleware/error.middleware";
@@ -42,12 +43,19 @@ export function createApp(): Express {
     process.env.NEXT_PUBLIC_APP_URL,
     process.env.CLIENT_URL,
     "http://localhost:3000",
+    "http://localhost:3001",
   ].filter(Boolean) as string[];
 
   app.use(
     cors({
       origin: (origin, callback) => {
-        if (!origin || allowedOrigins.includes(origin)) {
+        // In development mode, safely allow local dev ports (e.g. localhost:3000, localhost:3001, etc.)
+        const isLocalDev =
+          config.nodeEnv === "development" &&
+          origin &&
+          /^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(origin);
+
+        if (!origin || allowedOrigins.includes(origin) || isLocalDev) {
           callback(null, true);
         } else {
           callback(new AppError("Not allowed by CORS", 403));
@@ -75,7 +83,6 @@ export function createApp(): Express {
   app.use("/api", healthRoutes);
   app.use("/api/users", userRoutes);
   app.use("/api/public/users/:username", (req, res, next) => {
-    const { userController } = require("./controllers/user.controller");
     return userController.getPublicProfile(req, res, next);
   });
   app.use("/api/leetcode", leetcodeRoutes);
